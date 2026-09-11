@@ -1,5 +1,5 @@
 # 💫 About Me:
-I'm Yousef Alsherief, a Computer Engineer & Full-Stack Developer integrating<br> systems engineering, front-end & back-end development, and network security<br> to deliver robust, secure, and scalable digital solutions. With MERN, Flutter, and cloud<br> integration (AWS/Azure) experience, I build products that enable growth and reduce cost.<br><br>I focus on clean architecture design, layered security, and automated CI/CD pipelines.<br> From PC Master to AI-powered assistants, I ensure a balance of performance, user<br> experience, and scalability.
+I'm Yousef Alsherief, a Computer Engineer & Full-Stack Developer integrating<br> systems engineering, front-end & back-end development, and network security<br> to deliver robust, secure, and scalable digital solutions. With MERN, Flutter, and cloud<br> integration (AWS/Azure) experience, I build products that enable growth and reduce cost.<br><br>I focus on clean architecture design, layered security, and automated CI/CD pipelines.<br> From PC Elites to AI-powered assistants, I ensure a balance of performance, user<br> experience, and scalability.
 
 
 ## 🌐 Socials:
