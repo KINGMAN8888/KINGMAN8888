@@ -1,0 +1,444 @@
+{
+  "login": "KINGMAN8888",
+  "name_first": "Youssef",
+  "name_last": "AlSherief",
+  "handle": "KINGMAN",
+  "roles": [
+    "Founder & CEO  /  PC ELITES",
+    "Co-Founder & VP  /  RECA TECH",
+    "Builder  /  BotYalla  ·  Hetta",
+    "Computer Engineering  /  SUT"
+  ],
+  "meta": [
+    "BASED IN EGYPT",
+    "AR · EN · RU",
+    "6+ YEARS SHIPPING"
+  ],
+  "whoami": [
+    [
+      "$",
+      "whoami"
+    ],
+    [
+      ">",
+      "Youssef AlSherief: computer engineer, founder, full-stack builder."
+    ],
+    [
+      "$",
+      "cat mission.txt"
+    ],
+    [
+      ">",
+      "Engineer products that move businesses forward: commerce, AI, automation."
+    ],
+    [
+      "$",
+      "ls ./roles"
+    ],
+    [
+      ">",
+      "pc-elites/ (CEO)   reca-tech/ (VP)   botyalla/   hetta/   ieee-sutech/ (lead)"
+    ],
+    [
+      "$",
+      "echo $STACK"
+    ],
+    [
+      ">",
+      "MERN · Next.js · Flutter · Python · AI agents · Cloud · Hardware"
+    ]
+  ],
+  "ventures": [
+    {
+      "key": "pcelites",
+      "name": "PC ELITES",
+      "role": "FOUNDER & CEO",
+      "mark": "PE",
+      "accent": "#F5C451",
+      "accent2": "#FF7A18",
+      "line1": "Commerce platform for custom and professional PC builds.",
+      "line2": "3D configurator, AI build assistant, price radar.",
+      "tags": [
+        "E-COMMERCE",
+        "3D",
+        "AI",
+        "KSA · EG"
+      ],
+      "url": "https://youssefalsherief.tech/",
+      "domain": "since 2025"
+    },
+    {
+      "key": "recatech",
+      "name": "RECA TECH",
+      "role": "CO-FOUNDER & VP",
+      "mark": "R",
+      "accent": "#3B6BFF",
+      "accent2": "#00C2FF",
+      "line1": "Software and AI company: We Engineer Business Forward.",
+      "line2": "Business systems, CRM, LMS, SaaS and AI layers.",
+      "tags": [
+        "SOFTWARE",
+        "AI",
+        "SAAS",
+        "B2B"
+      ],
+      "url": "https://reca-tech.com",
+      "domain": "reca-tech.com"
+    },
+    {
+      "key": "botyalla",
+      "name": "BotYalla",
+      "role": "FOUNDER",
+      "mark": "B",
+      "accent": "#34D399",
+      "accent2": "#22D3EE",
+      "line1": "Automated-reply platform for every kind of business.",
+      "line2": "Chat automation, leads and broadcasts on autopilot.",
+      "tags": [
+        "CHATBOTS",
+        "AUTOMATION",
+        "SAAS"
+      ],
+      "url": "https://botyalla.com",
+      "domain": "botyalla.com"
+    },
+    {
+      "key": "hettah",
+      "name": "Hetta",
+      "role": "CO-FOUNDER",
+      "mark": "H",
+      "accent": "#C084FC",
+      "accent2": "#F472B6",
+      "line1": "Professional websites and online stores, shipped fast.",
+      "line2": "Domain, hosting and BotYalla automation bundled in.",
+      "tags": [
+        "WEB",
+        "E-COMMERCE",
+        "AI-BUILT"
+      ],
+      "url": "https://hettah.com",
+      "domain": "hettah.com"
+    }
+  ],
+  "projects": [
+    {
+      "repo": "Eye-Control-v2.0",
+      "title": "EYE CONTROL V2",
+      "desc": [
+        "Eye-movement assistive framework: lets people with",
+        "quadriplegia talk and run a smart home with their eyes."
+      ],
+      "badges": [
+        "SENSORX TOP 30",
+        "RESEARCH PAPER"
+      ],
+      "stack": [
+        "Python",
+        "MediaPipe",
+        "Arduino"
+      ],
+      "live": "eyecontrol.youssefalsherief.tech"
+    },
+    {
+      "repo": "PC-MASTER",
+      "title": "PC MASTER",
+      "desc": [
+        "PC build and customization platform,",
+        "engineered end to end on the MERN stack."
+      ],
+      "badges": [
+        "MERN"
+      ],
+      "stack": [
+        "MongoDB",
+        "Express",
+        "React",
+        "Node.js"
+      ],
+      "live": "pc-master-files.onrender.com"
+    },
+    {
+      "repo": "DDP-Automation-App",
+      "title": "DDP AUTOMATION",
+      "desc": [
+        "Python RPA desktop app that automates",
+        "order entry on the DDP Medical Portal."
+      ],
+      "badges": [
+        "RPA"
+      ],
+      "stack": [
+        "Python",
+        "RPA",
+        "Desktop"
+      ],
+      "live": ""
+    },
+    {
+      "repo": "Mahmoud_AlSherief_Info",
+      "title": "SMART vCARD",
+      "desc": [
+        "Digital business card platform with an admin",
+        "dashboard, built for an airline & travel CEO."
+      ],
+      "badges": [
+        "IN PRODUCTION"
+      ],
+      "stack": [
+        "JavaScript",
+        "Node.js",
+        "Admin"
+      ],
+      "live": "ceo.altawasul-alalami.com"
+    },
+    {
+      "repo": "HotelRoyalBookingSystem",
+      "title": "HOTEL ROYAL",
+      "desc": [
+        "Multi-role desktop hotel booking",
+        "application with role-based access."
+      ],
+      "badges": [
+        "DESKTOP"
+      ],
+      "stack": [
+        "Java",
+        "OOP",
+        "Desktop"
+      ],
+      "live": ""
+    },
+    {
+      "repo": "ecohack2025",
+      "title": "HYDROAWARE",
+      "desc": [
+        "Sustainability web app designed, built",
+        "and shipped live at EcoHack 2025."
+      ],
+      "badges": [
+        "HACKATHON"
+      ],
+      "stack": [
+        "Web",
+        "CSS",
+        "Vercel"
+      ],
+      "live": "hydroaware.vercel.app"
+    }
+  ],
+  "stack": [
+    [
+      "FRONTEND",
+      [
+        "react",
+        "nextdotjs",
+        "typescript",
+        "javascript",
+        "tailwindcss",
+        "threedotjs",
+        "vite"
+      ]
+    ],
+    [
+      "BACKEND",
+      [
+        "nodedotjs",
+        "express",
+        "nestjs",
+        "fastapi",
+        "django",
+        "dotnet"
+      ]
+    ],
+    [
+      "MOBILE · DESKTOP",
+      [
+        "flutter",
+        "dart",
+        "electron",
+        "openjdk"
+      ]
+    ],
+    [
+      "DATA",
+      [
+        "mongodb",
+        "postgresql",
+        "mysql",
+        "firebase",
+        "supabase",
+        "prisma"
+      ]
+    ],
+    [
+      "AI · AUTOMATION",
+      [
+        "python",
+        "anthropic",
+        "googlegemini",
+        "n8n",
+        "mediapipe",
+        "opencv",
+        "tensorflow"
+      ]
+    ],
+    [
+      "CLOUD · DEVOPS",
+      [
+        "docker",
+        "nginx",
+        "vercel",
+        "cloudflare",
+        "googlecloud",
+        "githubactions",
+        "linux",
+        "git"
+      ]
+    ],
+    [
+      "HARDWARE",
+      [
+        "arduino",
+        "raspberrypi",
+        "nvidia",
+        "cplusplus"
+      ]
+    ]
+  ],
+  "stack_names": {
+    "anthropic": "Claude",
+    "openjdk": "Java",
+    "nodedotjs": "Node.js",
+    "nextdotjs": "Next.js",
+    "threedotjs": "Three.js",
+    "dotnet": ".NET",
+    "googlegemini": "Gemini",
+    "googlecloud": "GCP",
+    "githubactions": "Actions",
+    "cplusplus": "C++",
+    "raspberrypi": "Raspberry Pi",
+    "tailwindcss": "Tailwind"
+  },
+  "timeline": [
+    [
+      "2024",
+      "RECA TECH",
+      "the idea is born"
+    ],
+    [
+      "2025",
+      "RECA TECH",
+      "established · Co-Founder & VP"
+    ],
+    [
+      "2025",
+      "PC ELITES",
+      "launched · KSA-registered"
+    ],
+    [
+      "OCT 2025",
+      "IEEEXtreme 19.0",
+      "24h global coding race"
+    ],
+    [
+      "DEC 2025",
+      "EcoHack 2025",
+      "shipped HydroAware"
+    ],
+    [
+      "FEB 2026",
+      "BotYalla",
+      "founded"
+    ],
+    [
+      "NOV 2026",
+      "SensorX",
+      "Top 30 · EYE CONTROL V2"
+    ],
+    [
+      "NOV 2026",
+      "Hetta",
+      "launched"
+    ]
+  ],
+  "socials": [
+    [
+      "portfolio",
+      "Portfolio",
+      "https://youssefalsherief.tech/"
+    ],
+    [
+      "linkedin",
+      "LinkedIn",
+      "https://www.linkedin.com/in/youssefalsherief"
+    ],
+    [
+      "x",
+      "X",
+      "https://x.com/YousefSaberjou"
+    ],
+    [
+      "instagram",
+      "Instagram",
+      "https://www.instagram.com/kingman_jou"
+    ],
+    [
+      "stackoverflow",
+      "Stack Overflow",
+      "https://stackoverflow.com/users/31979277"
+    ],
+    [
+      "gmail",
+      "Email",
+      "mailto:yousefmahmoudsaber@gmail.com"
+    ]
+  ],
+  "exclude_langs": [
+    "HTML",
+    "CSS",
+    "SCSS",
+    "Less"
+  ],
+  "snapshot": {
+    "contributions": 206,
+    "repos": 22,
+    "stars": 7,
+    "followers": 18,
+    "longest_streak": 3,
+    "current_streak": 0,
+    "languages": [
+      [
+        "HTML",
+        78.83,
+        "#e34c26"
+      ],
+      [
+        "TypeScript",
+        8.06,
+        "#3178c6"
+      ],
+      [
+        "Python",
+        7.96,
+        "#3572A5"
+      ],
+      [
+        "Java",
+        2.46,
+        "#b07219"
+      ],
+      [
+        "JavaScript",
+        2.03,
+        "#f1e05a"
+      ],
+      [
+        "CSS",
+        0.66,
+        "#563d7c"
+      ]
+    ],
+    "calendar": [],
+    "updated": "2026-12-17"
+  }
+}
