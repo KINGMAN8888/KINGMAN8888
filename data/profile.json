@@ -53,71 +53,53 @@
       "key": "pcelites",
       "name": "PC ELITES",
       "role": "FOUNDER & CEO",
-      "mark": "PE",
-      "accent": "#F5C451",
-      "accent2": "#FF7A18",
       "line1": "Commerce platform for custom and professional PC builds.",
       "line2": "3D configurator, AI build assistant, price radar.",
-      "tags": [
-        "E-COMMERCE",
-        "3D",
-        "AI",
-        "KSA · EG"
-      ],
-      "url": "https://youssefalsherief.tech/",
-      "domain": "since 2025"
+      "url": "https://pcelites.com",
+      "est": "2025",
+      "sector": "PC COMMERCE",
+      "focus": "3D · AI",
+      "web": "pcelites.com",
+      "logo": "pcelites"
     },
     {
       "key": "recatech",
       "name": "RECA TECH",
       "role": "CO-FOUNDER & VP",
-      "mark": "R",
-      "accent": "#3B6BFF",
-      "accent2": "#00C2FF",
       "line1": "Software and AI company: We Engineer Business Forward.",
       "line2": "Business systems, CRM, LMS, SaaS and AI layers.",
-      "tags": [
-        "SOFTWARE",
-        "AI",
-        "SAAS",
-        "B2B"
-      ],
       "url": "https://reca-tech.com",
-      "domain": "reca-tech.com"
+      "est": "2025",
+      "sector": "SOFTWARE · AI",
+      "focus": "B2B SYSTEMS",
+      "web": "reca-tech.com",
+      "logo": "reca"
     },
     {
       "key": "botyalla",
       "name": "BotYalla",
       "role": "FOUNDER",
-      "mark": "B",
-      "accent": "#34D399",
-      "accent2": "#22D3EE",
       "line1": "Automated-reply platform for every kind of business.",
       "line2": "Chat automation, leads and broadcasts on autopilot.",
-      "tags": [
-        "CHATBOTS",
-        "AUTOMATION",
-        "SAAS"
-      ],
       "url": "https://botyalla.com",
-      "domain": "botyalla.com"
+      "est": "2026",
+      "sector": "CHAT AUTOMATION",
+      "focus": "SAAS",
+      "web": "botyalla.com",
+      "logo": "botyalla"
     },
     {
       "key": "hettah",
       "name": "Hetta",
       "role": "CO-FOUNDER",
-      "mark": "H",
-      "accent": "#C084FC",
-      "accent2": "#F472B6",
       "line1": "Professional websites and online stores, shipped fast.",
       "line2": "Domain, hosting and BotYalla automation bundled in.",
-      "tags": [
-        "WEB",
-        "E-COMMERCE",
-        "AI-BUILT"
-      ],
       "url": "https://hettah.com",
-      "domain": "hettah.com"
+      "est": "2026",
+      "sector": "WEB · STORES",
+      "focus": "AI-BUILT",
+      "web": "hettah.com",
+      "logo": "hetta"
     }
   ],
   "projects": [
@@ -137,7 +119,8 @@
         "MediaPipe",
         "Arduino"
       ],
-      "live": "eyecontrol.youssefalsherief.tech"
+      "live": "eyecontrol.youssefalsherief.tech",
+      "logo": "eyecontrol"
     },
     {
       "repo": "PC-MASTER",
@@ -155,7 +138,8 @@
         "React",
         "Node.js"
       ],
-      "live": "pc-master-files.onrender.com"
+      "live": "pc-master-files.onrender.com",
+      "logo": "glyph:tower"
     },
     {
       "repo": "DDP-Automation-App",
@@ -172,7 +156,8 @@
         "RPA",
         "Desktop"
       ],
-      "live": ""
+      "live": "",
+      "logo": "glyph:flow"
     },
     {
       "repo": "Mahmoud_AlSherief_Info",
@@ -189,7 +174,8 @@
         "Node.js",
         "Admin"
       ],
-      "live": "ceo.altawasul-alalami.com"
+      "live": "ceo.altawasul-alalami.com",
+      "logo": "altawasul"
     },
     {
       "repo": "HotelRoyalBookingSystem",
@@ -206,7 +192,8 @@
         "OOP",
         "Desktop"
       ],
-      "live": ""
+      "live": "",
+      "logo": "glyph:key"
     },
     {
       "repo": "ecohack2025",
@@ -223,7 +210,8 @@
         "CSS",
         "Vercel"
       ],
-      "live": "hydroaware.vercel.app"
+      "live": "hydroaware.vercel.app",
+      "logo": "glyph:drop"
     }
   ],
   "stack": [

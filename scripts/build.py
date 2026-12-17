@@ -36,20 +36,24 @@ OUT = ROOT / "assets"
 REPO_RAW = f"https://github.com/{DATA['login']}"
 
 # --------------------------------------------------------------------------- themes
+# Mirrors the youssefalsherief.tech design system: pure black, white ink, grey
+# ramps, hairline borders, a single cyan signal colour for "live" states.
 THEMES = {
     "dark": dict(
-        bg="#07080F", panel="#0B0D1A", panel2="#11142A", line="#1D2145", text="#EEF0FF",
-        muted="#959CC6", dim="#555B88", grid="#FFFFFF", gridop=0.05, glow=0.38,
-        cyan="#22D3EE", violet="#8B5CF6", gold="#F5C451", green="#34D399", pink="#F472B6",
+        bg="#000000", s1="#070707", s2="#0F0F0F", s3="#161616", line="#1F1F1F", line2="#333333",
+        ink="#FFFFFF", ink2="#9A9A9A", ink3="#616161", ink4="#2E2E2E",
+        g0="#FFFFFF", g1="#7A7A7A", acc="#22D3EE", inv="#000000",
         red="#FF5F57", yellow="#FEBC2E", ok="#28C840",
-        heat=["#13172F", "#0F3B4C", "#0B6C82", "#14A3C1", "#67E8F9"],
+        heat=["#121212", "#2F2F2F", "#5E5E5E", "#A8A8A8", "#FFFFFF"],
+        star=0.85,
     ),
     "light": dict(
-        bg="#FFFFFF", panel="#FBFBFE", panel2="#F1F3FA", line="#E1E4F0", text="#0A0E22",
-        muted="#525A80", dim="#A0A6C2", grid="#0A0E22", gridop=0.055, glow=0.22,
-        cyan="#0891B2", violet="#7C3AED", gold="#B7791F", green="#059669", pink="#DB2777",
+        bg="#FFFFFF", s1="#FCFCFC", s2="#F5F5F5", s3="#EEEEEE", line="#E7E7E7", line2="#CFCFCF",
+        ink="#0A0A0A", ink2="#5E5E5E", ink3="#9A9A9A", ink4="#D9D9D9",
+        g0="#0A0A0A", g1="#7A7A7A", acc="#0891B2", inv="#FFFFFF",
         red="#FF5F57", yellow="#FEBC2E", ok="#28C840",
-        heat=["#EEF1F8", "#BDEBF4", "#6FD3E6", "#1AA5C2", "#0B6E87"],
+        heat=["#F0F0F0", "#D2D2D2", "#A2A2A2", "#5E5E5E", "#0A0A0A"],
+        star=0.55,
     ),
 }
 
@@ -130,97 +134,189 @@ def T(x, y, s, cls="f-sg500", size=16, fill="#fff", anchor="start", ls=0, extra=
     return f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" font-size="{size}" fill="{fill}"{a}{l} {extra}>{esc(s)}</text>'
 
 
-def lum(hexc: str) -> float:
-    h = hexc.lstrip("#")
-    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def brand(hexc: str, c: dict, theme: str) -> str:
-    hexc = "#" + hexc.lstrip("#")
-    if theme == "dark" and lum(hexc) < 0.22:
-        return c["text"]
-    if theme == "light" and lum(hexc) > 0.78:
-        return "#8A6D00"
-    return hexc
-
-
 def icon(slug, x, y, size, color):
     p = ICONS[slug]["path"]
     s = size / 24
     return f'<path transform="translate({x:.1f} {y:.1f}) scale({s:.4f})" d="{p}" fill="{color}"/>'
 
 
-def grid_defs(c, pid="grid", step=32):
-    return (
-        f'<pattern id="{pid}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
-        f'<path d="M{step} 0H0V{step}" stroke="{c["grid"]}" stroke-opacity="{c["gridop"]}" stroke-width="1"/></pattern>'
-    )
+EASE = "cubic-bezier(.22,1,.36,1)"
+FADEUP = f"@keyframes up{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:none}}}}.up{{animation:up .9s {EASE} both}}"
+BLINK = "@keyframes bl{0%,100%{opacity:1}50%{opacity:.2}}.blink{animation:bl 1.6s ease-in-out infinite}"
+PING = ("@keyframes ping{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2.2);opacity:0}}"
+        ".ping{transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}")
+TWINKLE = "@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}.tw{animation:tw 3.2s ease-in-out infinite}"
 
 
-def card_bg(w, h, c, r=22, glow_color=None, gx=None, gy=0, gid="cg"):
-    glow_color = glow_color or c["violet"]
-    gx = w if gx is None else gx
-    return (
-        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="{r}" fill="{c["panel"]}" stroke="{c["line"]}"/>'
-        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="{r}" fill="url(#{gid})"/>'
-    ), (
-        f'<radialGradient id="{gid}" cx="{gx}" cy="{gy}" r="{max(w, h)*0.75}" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0" stop-color="{glow_color}" stop-opacity="{c["glow"]*0.6}"/>'
-        f'<stop offset="1" stop-color="{glow_color}" stop-opacity="0"/></radialGradient>'
-    )
+def frame(W, H, c, r=18, fill=None, ticks=True):
+    """Card body with hairline border and blueprint corner ticks."""
+    out = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="{r}" fill="{fill or c["s1"]}" stroke="{c["line"]}"/>']
+    if ticks:
+        k, o = 9, 10
+        for (x, y, dx, dy) in ((o, o, 1, 1), (W - o, o, -1, 1), (o, H - o, 1, -1), (W - o, H - o, -1, -1)):
+            out.append(f'<path d="M{x} {y+dy*k} V{y} H{x+dx*k}" stroke="{c["ink3"]}" stroke-width="1.2" opacity=".7"/>')
+    return "".join(out)
 
 
-FADEUP = "@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}" \
-         ".up{animation:up .9s cubic-bezier(.2,.7,.2,1) both}"
-FADE = "@keyframes fi{from{opacity:0}to{opacity:1}}.fi{animation:fi .9s ease both}"
+def ticks_box(x, y, w, h, c, k=7, col=None):
+    col = col or c["ink3"]
+    out = []
+    for (px, py, dx, dy) in ((x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)):
+        out.append(f'<path d="M{px} {py+dy*k} V{py} H{px+dx*k}" stroke="{col}" stroke-width="1.4"/>')
+    return "".join(out)
+
+
+def stars(c, n, box, seed, cluster=None, r_max=1.3):
+    """Deterministic particle field; a few particles twinkle."""
+    rnd = random.Random(seed)
+    x0, y0, x1, y1 = box
+    out = []
+    for i in range(n):
+        if cluster:
+            cx, cy, sx, sy = cluster
+            x, y = rnd.gauss(cx, sx), rnd.gauss(cy, sy)
+            if not (x0 < x < x1 and y0 < y < y1):
+                continue
+        else:
+            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        r = rnd.uniform(0.35, r_max)
+        op = rnd.uniform(0.15, 0.9) * c["star"]
+        cls = ' class="tw"' if i % 9 == 0 else ""
+        st = f' style="animation-delay:{-rnd.uniform(0,3.2):.2f}s"' if cls else ""
+        out.append(f'<circle{cls}{st} cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{c["ink"]}" opacity="{op:.2f}"/>')
+    return "".join(out)
+
+
+def grad_defs(c, gid="gt", x2=1, y2=0):
+    return (f'<linearGradient id="{gid}" x1="0" y1="0" x2="{x2}" y2="{y2}">'
+            f'<stop offset="0" stop-color="{c["g0"]}"/><stop offset="1" stop-color="{c["g1"]}"/></linearGradient>')
+
+
+# ---- logos -----------------------------------------------------------------
+LOGO_DIR = ROOT / "data/logos"
+
+
+def _png(name):
+    return "data:image/png;base64," + base64.b64encode((LOGO_DIR / name).read_bytes()).decode()
+
+
+def _inline_svg(fname, x, y, w, h, prefix, recolor=None):
+    src = (LOGO_DIR / fname).read_text()
+    src = re.sub(r"<\?xml[^>]*\?>", "", src)
+    src = re.sub(r"<style>.*?</style>", "", src, flags=re.S)
+    src = re.sub(r"<!--.*?-->", "", src, flags=re.S)
+    src = re.sub(r'id="([^"]+)"', lambda m: f'id="{prefix}{m.group(1)}"', src)
+    src = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{prefix}{m.group(1)})", src)
+    for k, v in (recolor or {}).items():
+        src = src.replace(k, v)
+    vb = re.search(r'viewBox="([^"]+)"', src).group(1)
+    body = re.sub(r"^\s*<svg[^>]*>", "", src.strip())
+    body = re.sub(r"</svg>\s*$", "", body)
+    return f'<svg x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" viewBox="{vb}" preserveAspectRatio="xMidYMid meet">{body}</svg>'
+
+
+def glyph(kind, x, y, s, col):
+    """Minimal line glyphs for projects without a brand mark (24-unit grid)."""
+    k = s / 24
+    paths = {
+        "tower": '<rect x="6" y="2.5" width="12" height="19" rx="2"/><rect x="8.5" y="5" width="7" height="6.5" rx="1"/>'
+                 '<circle cx="12" cy="16" r="2.6"/><path d="M12 13.4v.6M12 18v.6M9.4 16h.6M14 16h.6"/>',
+        "flow": '<rect x="2.5" y="3" width="6" height="6" rx="1.5"/><rect x="15.5" y="3" width="6" height="6" rx="1.5"/>'
+                '<rect x="9" y="15" width="6" height="6" rx="1.5"/><path d="M8.5 6h7M5.5 9v3.5a2.5 2.5 0 0 0 2.5 2.5h1M18.5 9v3.5a2.5 2.5 0 0 1-2.5 2.5h-1"/>',
+        "key": '<circle cx="8" cy="12" r="4.5"/><circle cx="8" cy="12" r="1.4"/><path d="M12.5 12H21.5M18 12v3.2M21 12v2.2"/>',
+        "drop": '<path d="M12 2.8c3.6 4.3 6.6 8 6.6 11.4A6.6 6.6 0 0 1 5.4 14.2C5.4 10.8 8.4 7.1 12 2.8z"/>'
+                '<path d="M7.6 15.2c1.4-1 2.9-1 4.4 0s3 1 4.4 0"/>',
+    }
+    return (f'<g transform="translate({x:.1f} {y:.1f}) scale({k:.4f})" fill="none" stroke="{col}" '
+            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{paths[kind]}</g>')
+
+
+def logo(key, theme, c, cx, cy, box, prefix):
+    """Draw a brand mark centred in a box of size `box`."""
+    if key.startswith("glyph:"):
+        s = box * 0.56
+        return glyph(key[6:], cx - s / 2, cy - s / 2, s, c["ink"])
+    if key == "pcelites":
+        s = box * 0.94
+        return f'<image x="{cx-s/2:.1f}" y="{cy-s/2:.1f}" width="{s:.1f}" height="{s:.1f}" href="{_png("pcelites.png")}"/>'
+    if key == "eyecontrol":
+        s = box * 0.8
+        return f'<image x="{cx-s/2:.1f}" y="{cy-s/2:.1f}" width="{s:.1f}" height="{s:.1f}" href="{_png("eyecontrol.png")}"/>'
+    if key == "reca":
+        w = box * 0.74; h = w * 97 / 192
+        return f'<image x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" href="{_png(f"reca-{theme}.png")}"/>'
+    if key == "altawasul":
+        w = box * 0.9; h = w * 106 / 192
+        return f'<image x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" href="{_png(f"altawasul-{theme}.png")}"/>'
+    if key == "botyalla":
+        s = box * 0.7
+        return _inline_svg("by-mark.svg", cx - s / 2, cy - s / 2, s, s, prefix)
+    if key == "hetta":
+        s = box * 0.86
+        col = {"#4338ca": "#A5B4FC" if theme == "dark" else "#4338CA", "#059669": "#34D399"}
+        return _inline_svg("ht-icon.svg", cx - s / 2, cy - s / 2 - box * 0.04, s, s, prefix,
+                           recolor={'class="l" fill="#4338ca"': f'fill="{col["#4338ca"]}"', 'class="s" fill="#059669"': f'fill="{col["#059669"]}"'})
+    raise KeyError(key)
+
+
+def logo_tile(key, theme, c, x, y, size, prefix, scan=True):
+    out = [f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="14" fill="{c["s2"]}" stroke="{c["line"]}"/>',
+           f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="14" fill="url(#{prefix}tg)"/>',
+           ticks_box(x - 5, y - 5, size + 10, size + 10, c, 6),
+           logo(key, theme, c, x + size / 2, y + size / 2, size, prefix)]
+    if scan:
+        out.append(f'<g clip-path="url(#{prefix}tc)"><rect class="scan" x="{x}" y="{y-2}" width="{size}" height="1.5" fill="{c["acc"]}" opacity=".7"/></g>')
+    defs = (f'<radialGradient id="{prefix}tg" cx=".5" cy="0" r="1"><stop offset="0" stop-color="{c["ink"]}" stop-opacity=".07"/>'
+            f'<stop offset="1" stop-color="{c["ink"]}" stop-opacity="0"/></radialGradient>'
+            f'<clipPath id="{prefix}tc"><rect x="{x}" y="{y}" width="{size}" height="{size}" rx="14"/></clipPath>')
+    css = (f"@keyframes sc{{0%{{transform:translateY(0);opacity:0}}10%{{opacity:.8}}90%{{opacity:.8}}100%{{transform:translateY({size+4}px);opacity:0}}}}"
+           f".scan{{animation:sc 3.6s {EASE} infinite}}")
+    return "".join(out), defs, css
 
 
 # --------------------------------------------------------------------------- hero
 def hero(c, theme):
-    W, H = 1200, 430
+    W, H = 1200, 470
     d = DATA
-    defs = grid_defs(c)
-    defs += (
-        f'<radialGradient id="g1" cx="140" cy="40" r="520" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0" stop-color="{c["cyan"]}" stop-opacity="{c["glow"]}"/><stop offset="1" stop-color="{c["cyan"]}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="g2" cx="940" cy="400" r="560" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0" stop-color="{c["violet"]}" stop-opacity="{c["glow"]}"/><stop offset="1" stop-color="{c["violet"]}" stop-opacity="0"/></radialGradient>'
-        f'<linearGradient id="name" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["cyan"]}"/>'
-        f'<stop offset=".55" stop-color="{c["violet"]}"/><stop offset="1" stop-color="{c["pink"]}"/></linearGradient>'
-        f'<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["cyan"]}"/><stop offset="1" stop-color="{c["violet"]}"/></linearGradient>'
-        f'<linearGradient id="scan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["cyan"]}" stop-opacity="0"/>'
-        f'<stop offset=".5" stop-color="{c["cyan"]}" stop-opacity=".35"/><stop offset="1" stop-color="{c["cyan"]}" stop-opacity="0"/></linearGradient>'
-        f'<linearGradient id="fadeR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".15"/>'
-        f'<stop offset=".6" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>'
-        f'<mask id="gm"><rect width="{W}" height="{H}" fill="url(#fadeR)"/></mask>'
-        f'<clipPath id="clip"><rect width="{W}" height="{H}" rx="26"/></clipPath>'
-        f'<linearGradient id="chipS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["cyan"]}"/>'
-        f'<stop offset="1" stop-color="{c["violet"]}"/></linearGradient>'
-        f'<radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="{c["violet"]}" stop-opacity=".55"/>'
-        f'<stop offset="1" stop-color="{c["violet"]}" stop-opacity="0"/></radialGradient>'
-    )
-    b = [f'<g clip-path="url(#clip)">',
-         f'<rect width="{W}" height="{H}" fill="{c["panel"]}"/>',
-         f'<rect width="{W}" height="{H}" fill="url(#g1)"/><rect width="{W}" height="{H}" fill="url(#g2)"/>',
-         f'<rect width="{W}" height="{H}" fill="url(#grid)" mask="url(#gm)"/>',
-         f'<rect class="scan" x="620" y="-4" width="{W-620}" height="2" fill="url(#scan)"/>']
+    defs = grad_defs(c, "nm") + (
+        f'<clipPath id="clip"><rect width="{W}" height="{H}" rx="22"/></clipPath>'
+        f'<radialGradient id="halo" cx="935" cy="250" r="260" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{c["ink"]}" stop-opacity="{.10 if theme=="dark" else .07}"/><stop offset="1" stop-color="{c["ink"]}" stop-opacity="0"/></radialGradient>'
+        f'<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="{c["ink"]}" opacity=".10"/></pattern>'
+        f'<linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff"/></linearGradient>'
+        f'<mask id="dm"><rect width="{W}" height="{H}" fill="url(#fadeL)"/></mask>')
+    b = ['<g clip-path="url(#clip)">', f'<rect width="{W}" height="{H}" fill="{c["bg"]}"/>',
+         f'<rect width="{W}" height="{H}" fill="url(#dots)" mask="url(#dm)"/>',
+         f'<rect width="{W}" height="{H}" fill="url(#halo)"/>',
+         stars(c, 520, (560, 60, W, H), 88, cluster=(935, 255, 150, 120), r_max=1.25),
+         stars(c, 70, (0, 0, W, H), 7, r_max=.9)]
 
-    # ---- CPU die (right) -------------------------------------------------
-    cx, cy, s = 935, 215, 176
+    # nav pill (mirrors the portfolio header)
+    b.append(f'<rect x="24.5" y="22.5" width="{W-49}" height="50" rx="25" fill="{c["s1"]}" fill-opacity=".85" stroke="{c["line2"]}"/>')
+    b.append(T(52, 53, "Youssef", "f-sg500", 17, c["ink2"]) + T(52 + tw("Youssef ", "SG", 500, 17), 53, "Alsherief", "f-sg700", 17, c["ink"]))
+    navx = 610
+    for i, lab in enumerate(["VENTURES", "BUILDS", "STACK", "TELEMETRY"]):
+        b.append(T(navx, 52, lab, "f-jb400", 10.5, c["ink3"] if i else c["ink"], ls=2))
+        navx += tw(lab, "JB", 400, 10.5, 2) + 26
+    b.append(T(navx + 6, 52, "EN / AR / RU", "f-jb400", 10.5, c["ink3"], ls=1.5))
+    bw = tw("Let's talk", "SG", 500, 15) + 40
+    b.append(f'<rect x="{W-34-bw:.1f}" y="31" width="{bw:.1f}" height="33" rx="16.5" fill="{c["ink"]}"/>')
+    b.append(T(W - 34 - bw / 2, 52.5, "Let's talk", "f-sg500", 15, c["inv"], "middle"))
+
+    # ---- core die ----------------------------------------------------------
+    cx, cy, s = 935, 262, 168
     x0, y0 = cx - s / 2, cy - s / 2
-    traces = []
     rnd = random.Random(8888)
-    pins = 7
+    pins, traces = 7, []
     for side in range(4):
         for i in range(pins):
             t = (i + 1) / (pins + 1)
-            off = (t - 0.5) * 2                      # -1 .. 1 across the edge
-            l1 = 16 + rnd.randint(0, 14)
-            dg = off * (26 + rnd.randint(0, 30))     # 45-degree fan-out
+            off = (t - 0.5) * 2
+            l1 = 14 + rnd.randint(0, 12)
+            dg = off * (24 + rnd.randint(0, 26))
             if side == 0:
                 px, py = x0 + s * t, y0
-                pts = [(px, py), (px, py - l1), (px + dg, py - l1 - abs(dg)), (px + dg, -10)]
+                pts = [(px, py), (px, py - l1), (px + dg, py - l1 - abs(dg)), (px + dg, 92)]
             elif side == 2:
                 px, py = x0 + s * t, y0 + s
                 pts = [(px, py), (px, py + l1), (px + dg, py + l1 + abs(dg)), (px + dg, H + 10)]
@@ -229,82 +325,74 @@ def hero(c, theme):
                 pts = [(px, py), (px + l1, py), (px + l1 + abs(dg), py + dg), (W + 10, py + dg)]
             else:
                 px, py = x0, y0 + s * t
-                end = 640 + rnd.randint(0, 70)
+                end = 660 + rnd.randint(0, 60)
                 pts = [(px, py), (px - l1, py), (px - l1 - abs(dg), py + dg), (end, py + dg)]
             traces.append((side, pts))
     tb, tp, pads = [], [], []
     for k, (side, pts) in enumerate(traces):
-        dpath = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-        tb.append(f'<path d="{dpath}" stroke="{c["dim"]}" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round"/>')
-        if k % 2 == 0 or side == 3:
-            dur = 2.4 + (k % 5) * 0.5
-            delay = -((k * 0.61) % dur)
-            col = [c["cyan"], c["violet"], c["gold"]][k % 3]
-            tp.append(f'<path d="{dpath}" stroke="{col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" '
-                      f'stroke-dasharray="34 640" class="pulse" style="animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s"/>')
+        dp = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+        tb.append(f'<path d="{dp}" stroke="{c["ink"]}" stroke-opacity="{.16 if theme=="dark" else .2}" stroke-width="1.3" stroke-linejoin="round"/>')
+        if k % 3 == 0 or side == 3:
+            dur = 2.2 + (k % 5) * 0.45
+            dl = -((k * 0.61) % dur)
+            col = c["acc"] if k % 4 == 0 else c["ink"]
+            tp.append(f'<path d="{dp}" stroke="{col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
+                      f'stroke-dasharray="26 640" class="pulse" style="animation-duration:{dur:.2f}s;animation-delay:{dl:.2f}s"/>')
         if side == 3:
             ex, ey = pts[-1]
-            pads.append(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="4" fill="{c["panel"]}" stroke="{c["muted"]}" stroke-width="1.6"/>')
-    b += ['<g>'] + tb + tp + pads + ['</g>']
-    b.append(f'<circle class="breathe" cx="{cx}" cy="{cy}" r="170" fill="url(#core)"/>')
-    pin_r = []
+            pads.append(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="3.2" fill="{c["bg"]}" stroke="{c["ink2"]}" stroke-width="1.3"/>')
+        if side == 0:
+            ex, ey = pts[-1]
+            pads.append(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="2.6" fill="{c["bg"]}" stroke="{c["ink3"]}" stroke-width="1.2"/>')
+    b += tb + tp + pads
     for side in range(4):
         for i in range(pins):
             t = (i + 1) / (pins + 1)
             if side in (0, 2):
-                px = x0 + s * t - 3; py = y0 - 7 if side == 0 else y0 + s - 1
-                pin_r.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="6" height="8" rx="1.5" fill="{c["dim"]}"/>')
+                px = x0 + s * t - 2.5; py = y0 - 6 if side == 0 else y0 + s - 1
+                b.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="5" height="7" rx="1" fill="{c["ink3"]}"/>')
             else:
-                py = y0 + s * t - 3; px = x0 - 7 if side == 3 else x0 + s - 1
-                pin_r.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="8" height="6" rx="1.5" fill="{c["dim"]}"/>')
-    b += pin_r
-    b.append(f'<rect x="{x0}" y="{y0}" width="{s}" height="{s}" rx="20" fill="{c["panel2"]}" stroke="url(#chipS)" stroke-width="2"/>')
-    b.append(f'<rect x="{x0+16}" y="{y0+16}" width="{s-32}" height="{s-32}" rx="12" fill="none" stroke="{c["line"]}" stroke-dasharray="3 5"/>')
-    # crown
-    cw, chh = 46, 26
-    kx, ky = cx - cw / 2, cy - 50
-    crown = (f"M{kx} {ky+chh} L{kx} {ky+6} L{kx+cw*0.25} {ky+16} L{kx+cw*0.5} {ky} "
-             f"L{kx+cw*0.75} {ky+16} L{kx+cw} {ky+6} L{kx+cw} {ky+chh} Z")
-    b.append(f'<path class="glint" d="{crown}" fill="{c["gold"]}"/>')
-    b.append(T(cx, cy + 22, "YA", "f-sg700", 44, c["text"], "middle", 1))
-    b.append(T(cx, cy + 50, "KINGMAN-8888", "f-jb700", 11, c["muted"], "middle", 2.5))
+                py = y0 + s * t - 2.5; px = x0 - 6 if side == 3 else x0 + s - 1
+                b.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="7" height="5" rx="1" fill="{c["ink3"]}"/>')
+    b.append(f'<rect x="{x0}" y="{y0}" width="{s}" height="{s}" rx="18" fill="{c["s2"]}" stroke="{c["line2"]}" stroke-width="1.5"/>')
+    b.append(f'<rect class="breathe" x="{x0}" y="{y0}" width="{s}" height="{s}" rx="18" stroke="{c["ink"]}" stroke-width="1.5"/>')
+    b.append(f'<rect x="{x0+14}" y="{y0+14}" width="{s-28}" height="{s-28}" rx="10" stroke="{c["line2"]}" stroke-dasharray="2 4"/>')
+    cw, chh = 40, 22
+    kx, ky = cx - cw / 2, cy - 46
+    crown = (f"M{kx} {ky+chh} L{kx} {ky+5} L{kx+cw*0.25} {ky+14} L{kx+cw*0.5} {ky} "
+             f"L{kx+cw*0.75} {ky+14} L{kx+cw} {ky+5} L{kx+cw} {ky+chh} Z")
+    b.append(f'<path d="{crown}" fill="none" stroke="{c["ink"]}" stroke-width="2" stroke-linejoin="round"/>')
+    b.append(T(cx, cy + 20, "YA", "f-sg700", 40, "url(#nm)", "middle", 1))
+    b.append(T(cx, cy + 46, "KINGMAN-8888", "f-jb400", 9.5, c["ink3"], "middle", 2.6))
+    b.append(T(x0 - 6, y0 + s + 34, "CORE/01  ·  REV 2026  ·  0x8888", "f-jb400", 9.5, c["ink3"], "start", 1.6))
 
-    # ---- identity (left) --------------------------------------------------
+    # ---- identity ----------------------------------------------------------
     L = 64
-    b.append('<g class="up" style="animation-delay:.05s">')
-    b.append(f'<circle class="blink" cx="{L+5}" cy="86" r="5" fill="{c["green"]}"/>')
-    b.append(T(L + 20, 91, f"~/{d['login'].lower()}  boot --profile", "f-jb400", 15, c["muted"]))
-    b.append('</g>')
-    b.append('<g class="up" style="animation-delay:.18s">' + T(L - 4, 186, d["name_first"], "f-sg700", 86, c["text"], ls=-2) + '</g>')
-    b.append('<g class="up" style="animation-delay:.3s">' + T(L - 4, 268, d["name_last"], "f-sg700", 86, "url(#name)", ls=-2) + '</g>')
-    b.append(f'<rect class="up" style="animation-delay:.45s" x="{L}" y="302" width="4" height="28" rx="2" fill="url(#bar)"/>')
+    b.append('<g class="up" style="animation-delay:.05s">'
+             + T(L, 136, "[ FOUNDER  ·  ENGINEER  ·  BUILDER ]", "f-jb400", 12, c["ink3"], ls=2.2) + '</g>')
+    b.append('<g class="up" style="animation-delay:.15s">' + T(L - 5, 222, "YOUSSEF", "f-sg700", 92, c["ink"], ls=-1.5) + '</g>')
+    b.append('<g class="up" style="animation-delay:.28s">'
+             + T(L - 5, 311, "ALSHERIEF", "f-sg700", 92, "url(#nm)", ls=-1.5) + '</g>')
+    b.append(f'<rect class="up" style="animation-delay:.45s" x="{L}" y="340" width="34" height="2" fill="{c["acc"]}"/>')
     n = len(d["roles"])
     period = 3.2 * n
     for i, r in enumerate(d["roles"]):
         b.append(f'<g class="role" style="animation-duration:{period}s;animation-delay:{0.6 + i*3.2:.1f}s">'
-                 + T(L + 18, 325, r, "f-sg500", 27, c["text"]) + '</g>')
+                 + T(L, 384, r, "f-sg500", 25, c["ink"]) + '</g>')
     meta = "   /   ".join(d["meta"])
-    b.append('<g class="up" style="animation-delay:.6s">' + T(L, 378, meta, "f-jb400", 13, c["muted"], ls=1.6) + '</g>')
-    b.append(T(W - 40, H - 28, "build: passing", "f-jb400", 11, c["dim"], "end", 1.5))
-    b.append(f'<circle class="blink" cx="{W-40-tw("build: passing","JB",400,11,1.5)-12}" cy="{H-32}" r="3.5" fill="{c["green"]}"/>')
+    b.append('<g class="up" style="animation-delay:.6s">' + T(L, 428, meta, "f-jb400", 11.5, c["ink3"], ls=2) + '</g>')
+    b.append(f'<circle class="blink" cx="{W-40-tw("SYSTEM ONLINE","JB",400,10.5,2)-12:.1f}" cy="{H-32.5}" r="3.2" fill="{c["acc"]}"/>')
+    b.append(T(W - 40, H - 29, "SYSTEM ONLINE", "f-jb400", 10.5, c["ink3"], "end", 2))
     b.append('</g>')
-    b.append(f'<rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="26" stroke="{c["line"]}" stroke-width="1.5"/>')
+    b.append(f'<rect x=".75" y=".75" width="{W-1.5}" height="{H-1.5}" rx="22" stroke="{c["line"]}" stroke-width="1.5"/>')
 
     span = period
-    css = FADEUP + (
-        f"@keyframes scan{{from{{transform:translateY(0)}}to{{transform:translateY({H+8}px)}}}}"
-        ".scan{animation:scan 7s linear infinite}"
-        "@keyframes pulse{from{stroke-dashoffset:674}to{stroke-dashoffset:0}}"
-        ".pulse{animation:pulse 3s linear infinite}"
-        "@keyframes br{0%,100%{opacity:.55}50%{opacity:1}}.breathe{animation:br 4s ease-in-out infinite}"
-        "@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}.blink{animation:bl 1.6s ease-in-out infinite}"
-        "@keyframes gl{0%,100%{opacity:1}50%{opacity:.7}}.glint{animation:gl 3s ease-in-out infinite}"
-        f"@keyframes role{{0%{{opacity:0;transform:translateY(16px)}}"
-        f"{100*0.35/span:.2f}%{{opacity:1;transform:none}}"
-        f"{100*2.85/span:.2f}%{{opacity:1;transform:none}}"
-        f"{100*3.2/span:.2f}%{{opacity:0;transform:translateY(-16px)}}100%{{opacity:0}}}}"
-        ".role{opacity:0;animation-name:role;animation-iteration-count:infinite;animation-timing-function:ease;animation-fill-mode:both}"
-    )
+    css = FADEUP + BLINK + TWINKLE + (
+        "@keyframes pulse{from{stroke-dashoffset:666}to{stroke-dashoffset:0}}.pulse{animation:pulse 3s linear infinite}"
+        "@keyframes br{0%,100%{opacity:.08}50%{opacity:.6}}.breathe{animation:br 4s ease-in-out infinite}"
+        f"@keyframes role{{0%{{opacity:0;transform:translateY(14px)}}{100*0.35/span:.2f}%{{opacity:1;transform:none}}"
+        f"{100*2.85/span:.2f}%{{opacity:1;transform:none}}{100*3.2/span:.2f}%{{opacity:0;transform:translateY(-14px)}}100%{{opacity:0}}}}"
+        f".role{{opacity:0;animation-name:role;animation-iteration-count:infinite;animation-timing-function:{EASE};animation-fill-mode:both}}")
     return finalize(W, H, "".join(b), css, "Youssef AlSherief: Founder & CEO of PC ELITES, Co-Founder & VP of RECA TECH", defs)
 
 
@@ -312,49 +400,35 @@ def hero(c, theme):
 def terminal(c, theme):
     lines = DATA["whoami"]
     W = 1200
-    top, lh = 92, 36
-    H = top + lh * len(lines) + 34
-    defs = (f'<clipPath id="win"><rect width="{W}" height="{H}" rx="22"/></clipPath>'
-            f'<linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["cyan"]}" stop-opacity=".0"/>'
-            f'<stop offset=".5" stop-color="{c["cyan"]}" stop-opacity=".6"/><stop offset="1" stop-color="{c["violet"]}" stop-opacity="0"/></linearGradient>')
-    bgb, bgd = card_bg(W, H, c, glow_color=c["cyan"], gx=W * 0.85, gy=0, gid="tglow")
-    defs += bgd
-    b = [bgb, f'<g clip-path="url(#win)">',
-         f'<rect width="{W}" height="52" fill="{c["panel2"]}"/>',
-         f'<rect y="51" width="{W}" height="1" fill="{c["line"]}"/>',
-         f'<rect y="51" width="{W}" height="1" fill="url(#tg)"/>']
+    top, lh = 96, 36
+    H = top + lh * len(lines) + 36
+    defs = f'<clipPath id="win"><rect width="{W}" height="{H}" rx="18"/></clipPath>'
+    b = [frame(W, H, c, ticks=False), '<g clip-path="url(#win)">',
+         f'<rect width="{W}" height="52" fill="{c["s2"]}"/>', f'<rect y="52" width="{W}" height="1" fill="{c["line"]}"/>']
     for i, col in enumerate((c["red"], c["yellow"], c["ok"])):
-        b.append(f'<circle cx="{30 + i*22}" cy="26" r="6.5" fill="{col}"/>')
-    b.append(T(W / 2, 31, "kingman@elite: ~/profile — zsh", "f-jb400", 13, c["muted"], "middle", 0.5))
-    b.append(T(W - 28, 31, "UTF-8  ·  80x24", "f-jb400", 11, c["dim"], "end", 1))
-    t = 0.5
-    size = 18
+        b.append(f'<circle cx="{30 + i*21}" cy="26" r="6" fill="{col}"/>')
+    b.append(T(W / 2, 31, "youssef@alsherief: ~/profile", "f-jb400", 12.5, c["ink2"], "middle", 0.5))
+    b.append(T(W - 28, 31, "ZSH  ·  UTF-8", "f-jb400", 10.5, c["ink3"], "end", 1.6))
+    t, size = 0.5, 18
     cw = tw("M", "JB", 400, size)
     clips = []
     for i, (p, txt) in enumerate(lines):
         y = top + i * lh
         is_cmd = p == "$"
-        pcol = c["green"] if is_cmd else c["violet"]
-        tcol = c["text"] if is_cmd else c["muted"]
         x = 76
-        full = len(txt)
-        w = full * cw + 4
         per = 0.055 if is_cmd else 0.012
-        dur = max(full * per, 0.2)
-        vals = ";".join(f"{(k)*cw:.1f}" for k in range(full + 1))
-        clips.append(
-            f'<clipPath id="l{i}"><rect x="{x}" y="{y-24}" width="0" height="34">'
-            f'<animate attributeName="width" values="{vals}" calcMode="discrete" begin="{t:.2f}s" dur="{dur:.2f}s" fill="freeze"/>'
-            f'</rect></clipPath>')
+        dur = max(len(txt) * per, 0.2)
+        vals = ";".join(f"{k*cw:.1f}" for k in range(len(txt) + 1))
+        clips.append(f'<clipPath id="l{i}"><rect x="{x}" y="{y-24}" width="0" height="34">'
+                     f'<animate attributeName="width" values="{vals}" calcMode="discrete" begin="{t:.2f}s" dur="{dur:.2f}s" fill="freeze"/></rect></clipPath>')
         b.append(f'<g opacity="0"><set attributeName="opacity" to="1" begin="{t:.2f}s" fill="freeze"/>'
-                 + T(44, y, p, "f-jb700", size, pcol) + '</g>')
-        b.append(f'<g clip-path="url(#l{i})">' + T(x, y, txt, "f-jb700" if is_cmd else "f-jb400", size, tcol) + '</g>')
+                 + T(44, y, "$" if is_cmd else "›", "f-jb700", size, c["acc"] if is_cmd else c["ink3"]) + '</g>')
+        b.append(f'<g clip-path="url(#l{i})">' + T(x, y, txt, "f-jb700" if is_cmd else "f-jb400", size, c["ink"] if is_cmd else c["ink2"]) + '</g>')
         t += dur + (0.35 if is_cmd else 0.25)
-    # cursor
     ly = top + len(lines) * lh
     b.append(f'<g opacity="0"><set attributeName="opacity" to="1" begin="{t:.2f}s" fill="freeze"/>'
-             + T(44, ly, "$", "f-jb700", size, c["green"])
-             + f'<rect class="cur" x="76" y="{ly-17}" width="{cw:.1f}" height="22" rx="2" fill="{c["cyan"]}"/></g>')
+             + T(44, ly, "$", "f-jb700", size, c["acc"])
+             + f'<rect class="cur" x="76" y="{ly-17}" width="{cw:.1f}" height="22" fill="{c["ink"]}"/></g>')
     b.append('</g>')
     defs += "".join(clips)
     css = "@keyframes cu{0%,49%{opacity:1}50%,100%{opacity:0}}.cur{animation:cu 1.05s steps(1) infinite}"
@@ -363,164 +437,137 @@ def terminal(c, theme):
 
 # --------------------------------------------------------------------------- section header
 def section(c, theme, num, title, sub):
-    W, H = 1200, 76
-    defs = (f'<linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["violet"]}"/>'
-            f'<stop offset="1" stop-color="{c["cyan"]}" stop-opacity="0"/></linearGradient>'
-            f'<linearGradient id="nm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["cyan"]}"/>'
-            f'<stop offset="1" stop-color="{c["violet"]}"/></linearGradient>')
-    b = [T(4, 48, num, "f-jb700", 16, "url(#nm)", ls=1)]
-    tx = 4 + tw(num, "JB", 700, 16, 1) + 18
-    b.append(f'<rect x="{tx-10}" y="30" width="1.5" height="24" fill="{c["line"]}"/>')
-    b.append(T(tx + 4, 50, title, "f-sg700", 30, c["text"], ls=3))
-    ex = tx + 4 + tw(title, "SG", 700, 30, 3) + 24
-    sw = tw(sub, "JB", 400, 12, 1.5)
-    b.append(T(W - 4, 47, sub, "f-jb400", 12, c["muted"], "end", 1.5))
-    lx2 = W - 4 - sw - 22
-    b.append(f'<rect x="{ex}" y="41.5" width="{max(lx2-ex, 10):.1f}" height="1.5" fill="url(#ln)"/>')
-    b.append(f'<circle class="mv" cx="{ex}" cy="42.25" r="3" fill="{c["cyan"]}"/>')
-    css = (f"@keyframes mv{{0%{{transform:translateX(0);opacity:0}}10%{{opacity:1}}90%{{opacity:1}}"
-           f"100%{{transform:translateX({max(lx2-ex,10):.0f}px);opacity:0}}}}.mv{{animation:mv 4.5s ease-in-out infinite}}")
+    W, H = 1200, 80
+    defs = (f'<linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["ink"]}" stop-opacity=".5"/>'
+            f'<stop offset="1" stop-color="{c["ink"]}" stop-opacity="0"/></linearGradient>')
+    b = [T(2, 50, f"[{num}]", "f-jb400", 14, c["ink3"], ls=1)]
+    tx = 2 + tw(f"[{num}]", "JB", 400, 14, 1) + 16
+    b.append(T(tx, 52, title, "f-sg700", 32, c["ink"], ls=1))
+    ex = tx + tw(title, "SG", 700, 32, 1) + 26
+    sw = tw(sub, "JB", 400, 11, 2)
+    lx2 = W - 2 - sw - 24
+    b.append(T(W - 2, 48, sub, "f-jb400", 11, c["ink3"], "end", 2))
+    L = max(lx2 - ex, 10)
+    b.append(f'<rect x="{ex:.1f}" y="43" width="{L:.1f}" height="1" fill="url(#ln)"/>')
+    b.append(f'<rect class="mv" x="{ex:.1f}" y="42" width="22" height="3" fill="{c["ink"]}"/>')
+    css = (f"@keyframes mv{{0%{{transform:translateX(0);opacity:0}}12%{{opacity:1}}88%{{opacity:1}}"
+           f"100%{{transform:translateX({L-22:.0f}px);opacity:0}}}}.mv{{animation:mv 4.8s {EASE} infinite}}")
     return finalize(W, H, "".join(b), css, f"{num} {title}: {sub}", defs)
 
 
 # --------------------------------------------------------------------------- venture card
-def venture(c, theme, v):
-    W, H = 600, 268
-    a1, a2 = v["accent"], v["accent2"]
-    if theme == "light":
-        a1 = {"#F5C451": "#C27C0E"}.get(a1, a1)
-    bgb, bgd = card_bg(W, H, c, glow_color=a1, gx=W, gy=0, gid="vg")
-    defs = bgd + (
-        f'<linearGradient id="mk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a1}"/><stop offset="1" stop-color="{a2}"/></linearGradient>'
-        f'<linearGradient id="sw" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="0">'
-        f'<stop offset="0" stop-color="{a1}" stop-opacity="0"/><stop offset=".5" stop-color="{a1}" stop-opacity="1"/>'
-        f'<stop offset="1" stop-color="{a2}" stop-opacity="0"/>'
-        f'<animateTransform attributeName="gradientTransform" type="translate" values="-{W} 0;{W} 0" dur="5s" repeatCount="indefinite"/>'
-        f'</linearGradient>')
-    b = [bgb,
-         f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="21.5" stroke="url(#sw)" stroke-width="1.6" opacity=".9"/>',
-         f'<rect x="32" y="32" width="64" height="64" rx="16" fill="url(#mk)"/>',
-         f'<rect x="32" y="32" width="64" height="32" rx="16" fill="#fff" opacity=".14"/>']
-    ms = 30 if len(v["mark"]) == 1 else 24
-    b.append(T(64, 64 + ms * 0.36, v["mark"], "f-sg700", ms, "#0A0E22" if lum(a1) > 0.55 else "#FFFFFF", "middle"))
-    b.append(T(116, 60, v["name"], "f-sg700", 30, c["text"], ls=0.5))
-    rw = tw(v["role"], "JB", 700, 11, 1.6) + 22
-    b.append(f'<rect x="116" y="72" width="{rw:.1f}" height="22" rx="11" fill="{a1}" fill-opacity=".14" stroke="{a1}" stroke-opacity=".35"/>')
-    b.append(T(127, 87, v["role"], "f-jb700", 11, a1, ls=1.6))
-    b.append(T(32, 146, v["line1"], "f-sg500", 18, c["text"]))
-    b.append(T(32, 174, v["line2"], "f-sg500", 16, c["muted"]))
-    x = 32
-    for tg in v["tags"]:
-        w = tw(tg, "JB", 400, 11, 1.4) + 20
-        b.append(f'<rect x="{x}" y="204" width="{w:.1f}" height="26" rx="8" fill="{c["panel2"]}" stroke="{c["line"]}"/>')
-        b.append(T(x + 10, 221, tg, "f-jb400", 11, c["muted"], ls=1.4))
-        x += w + 8
-    dm = v["domain"]
-    dw = tw(dm, "JB", 400, 13, 0.5)
-    b.append(T(W - 52, 222, dm, "f-jb400", 13, a1, "end", 0.5))
-    ax, ay = W - 40, 210
-    b.append(f'<path d="M{ax} {ay+12} L{ax+12} {ay} M{ax+3} {ay} H{ax+12} V{ay+9}" stroke="{a1}" stroke-width="2" stroke-linecap="round"/>')
-    css = ""
-    return finalize(W, H, "".join(b), css, f"{v['name']}: {v['role'].title()}. {v['line1']}", defs)
+def venture(c, theme, v, idx):
+    W, H = 600, 330
+    tile, tdefs, tcss = logo_tile(v["logo"], theme, c, 28, 72, 100, "v")
+    b = [frame(W, H, c)]
+    b.append(T(28, 36, f"V/{idx+1:02d}", "f-jb700", 11, c["ink"], ls=2))
+    b.append(T(28 + tw(f"V/{idx+1:02d}", "JB", 700, 11, 2) + 12, 36, "VENTURE", "f-jb400", 11, c["ink3"], ls=2))
+    est = f"EST. {v['est']}"
+    b.append(T(W - 28, 36, est, "f-jb400", 11, c["ink3"], "end", 2))
+    ox = W - 28 - tw(est, "JB", 400, 11, 2) - 20
+    b.append(T(ox, 36, "ONLINE", "f-jb400", 11, c["ink2"], "end", 2))
+    dx = ox - tw("ONLINE", "JB", 400, 11, 2) - 10
+    b.append(f'<circle class="ping" cx="{dx:.1f}" cy="32" r="3.5" fill="{c["acc"]}"/><circle cx="{dx:.1f}" cy="32" r="3.5" fill="{c["acc"]}"/>')
+    b.append(f'<rect x="0" y="52" width="{W}" height="1" fill="{c["line"]}"/>')
+    b.append(tile)
+    b.append(T(152, 116, v["name"], "f-sg700", 34, c["ink"], ls=0.5))
+    b.append(f'<rect x="152" y="132" width="16" height="1.5" fill="{c["acc"]}"/>')
+    b.append(T(176, 138, v["role"], "f-jb400", 11.5, c["ink2"], ls=2.2))
+    b.append(T(28, 214, v["line1"], "f-sg500", 17.5, c["ink"]))
+    b.append(T(28, 240, v["line2"], "f-sg500", 15.5, c["ink2"]))
+    b.append(f'<rect x="0" y="264" width="{W}" height="1" fill="{c["line"]}"/>')
+    cols = [("SECTOR", v["sector"]), ("FOCUS", v["focus"]), ("WEB", v["web"])]
+    cwid = W / 3
+    for i, (lab, val) in enumerate(cols):
+        x = 28 + i * cwid
+        if i:
+            b.append(f'<rect x="{i*cwid:.1f}" y="264" width="1" height="{H-264}" fill="{c["line"]}"/>')
+        b.append(T(x, 288, lab, "f-jb400", 9.5, c["ink3"], ls=2))
+        b.append(T(x, 311, val, "f-jb700" if i == 2 else "f-jb400", 12, c["ink"], ls=0.6))
+        if i == 2:
+            ax = x + tw(val, "JB", 700, 12, 0.6) + 10
+            b.append(f'<path d="M{ax:.1f} 312 L{ax+9:.1f} 303 M{ax+2.5:.1f} 303 H{ax+9:.1f} V309.5" stroke="{c["ink"]}" stroke-width="1.6" stroke-linecap="round"/>')
+    css = tcss + PING
+    return finalize(W, H, "".join(b), css, f"{v['name']}: {v['role'].title()}. {v['line1']}", tdefs)
 
 
 # --------------------------------------------------------------------------- project card
-LANG_COL = {"Python": "#3572A5", "MediaPipe": "#00A8E8", "Arduino": "#00979D", "MongoDB": "#47A248",
-            "Express": "#9BA1C9", "React": "#61DAFB", "Node.js": "#5FA04E", "RPA": "#F5C451",
-            "Desktop": "#8B5CF6", "JavaScript": "#F1E05A", "Admin": "#F472B6", "Java": "#B07219",
-            "OOP": "#22D3EE", "Web": "#22D3EE", "CSS": "#663399", "Vercel": "#9BA1C9"}
-
-
 def project(c, theme, p, idx):
-    W, H = 600, 252
-    acc = [c["cyan"], c["violet"], c["gold"], c["pink"], c["green"], c["cyan"]][idx % 6]
-    bgb, bgd = card_bg(W, H, c, glow_color=acc, gx=0, gy=H, gid="pg")
-    defs = bgd
-    b = [bgb]
-    # repo glyph
-    b.append(f'<rect x="32" y="30" width="16" height="19" rx="3" stroke="{c["muted"]}" stroke-width="1.6"/>'
-             f'<path d="M36 30 V49" stroke="{c["muted"]}" stroke-width="1.6"/>')
-    owner = DATA["login"] + " / "
-    b.append(T(60, 45, owner, "f-jb400", 13, c["muted"]))
-    rx = 60 + tw(owner, "JB", 400, 13)
-    b.append(T(rx, 45, p["repo"], "f-jb700", 13, c["text"]))
-    b.append(T(32, 98, p["title"], "f-sg700", 30, c["text"], ls=1))
-    x = W - 32
-    for k, bd in enumerate(reversed(p["badges"])):
-        col = c["gold"] if bd == p["badges"][0] else acc
-        w = tw(bd, "JB", 700, 10.5, 1.4) + 20
-        x -= w
-        b.append(f'<rect x="{x:.1f}" y="77" width="{w:.1f}" height="24" rx="12" fill="{col}" fill-opacity=".13" stroke="{col}" stroke-opacity=".4"/>')
-        b.append(T(x + 10, 93, bd, "f-jb700", 10.5, col, ls=1.4))
-        x -= 8
+    W, H = 600, 300
+    tile, tdefs, tcss = logo_tile(p["logo"], theme, c, 28, 72, 76, "p", scan=False)
+    b = [frame(W, H, c)]
+    b.append(T(28, 36, f"P/{idx+1:02d}", "f-jb700", 11, c["ink"], ls=2))
+    path = f"{DATA['login']}/{p['repo']}"
+    b.append(T(W - 28, 36, path, "f-jb400", 11, c["ink3"], "end", 0.6))
+    b.append(f'<rect x="0" y="52" width="{W}" height="1" fill="{c["line"]}"/>')
+    b.append(tile)
+    b.append(T(124, 104, p["title"], "f-sg700", 28, c["ink"], ls=0.8))
+    x = 124
+    for k, bd in enumerate(p["badges"]):
+        w = tw(bd, "JB", 700, 10, 1.6) + 20
+        if k == 0:
+            b.append(f'<rect x="{x:.1f}" y="120" width="{w:.1f}" height="22" rx="4" fill="{c["ink"]}"/>')
+            b.append(T(x + 10, 135, bd, "f-jb700", 10, c["inv"], ls=1.6))
+        else:
+            b.append(f'<rect x="{x+.5:.1f}" y="120.5" width="{w-1:.1f}" height="21" rx="4" stroke="{c["line2"]}"/>')
+            b.append(T(x + 10, 135, bd, "f-jb700", 10, c["ink2"], ls=1.6))
+        x += w + 8
     for k, ln in enumerate(p["desc"]):
-        b.append(T(32, 142 + k * 26, ln, "f-sg500", 17, c["muted"]))
-    b.append(f'<rect x="32" y="190" width="{W-64}" height="1" fill="{c["line"]}"/>')
-    x = 32
-    for s in p["stack"]:
-        col = LANG_COL.get(s, c["muted"])
-        b.append(f'<circle cx="{x+6}" cy="219" r="5.5" fill="{col}"/>')
-        b.append(T(x + 18, 224, s, "f-jb400", 13, c["text"]))
-        x += 18 + tw(s, "JB", 400, 13) + 20
+        b.append(T(28, 190 + k * 25, ln, "f-sg500", 16.5, c["ink2"]))
+    b.append(f'<rect x="0" y="240" width="{W}" height="1" fill="{c["line"]}"/>')
+    b.append(T(28, 275, "  /  ".join(p["stack"]).upper(), "f-jb400", 11, c["ink"], ls=1.6))
     if p["live"]:
-        lbl = "LIVE"
-        lw = tw(lbl, "JB", 700, 12, 2)
-        b.append(T(W - 32, 224, lbl, "f-jb700", 12, c["green"], "end", 2))
-        b.append(f'<circle class="ping" cx="{W-32-lw-14}" cy="219.5" r="9" fill="{c["green"]}" opacity=".25"/>')
-        b.append(f'<circle cx="{W-32-lw-14}" cy="219.5" r="4.5" fill="{c["green"]}"/>')
+        lw = tw("LIVE", "JB", 700, 11, 2.4)
+        b.append(T(W - 28, 275, "LIVE", "f-jb700", 11, c["acc"], "end", 2.4))
+        b.append(f'<circle class="ping" cx="{W-28-lw-13:.1f}" cy="271" r="3.6" fill="{c["acc"]}"/><circle cx="{W-28-lw-13:.1f}" cy="271" r="3.6" fill="{c["acc"]}"/>')
     else:
-        lbl = "SOURCE"
-        b.append(T(W - 32, 224, lbl, "f-jb700", 12, c["muted"], "end", 2))
-    css = ("@keyframes ping{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.6);opacity:0}}"
-           ".ping{transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}")
-    return finalize(W, H, "".join(b), css, f"{p['title']}: {' '.join(p['desc'])}", defs)
+        b.append(T(W - 28, 275, "SOURCE", "f-jb700", 11, c["ink3"], "end", 2.4))
+    css = tcss + PING
+    return finalize(W, H, "".join(b), css, f"{p['title']}: {' '.join(p['desc'])}", tdefs)
 
 
 # --------------------------------------------------------------------------- stack
 def stack(c, theme):
     W = 1200
-    rows = DATA["stack"]
-    names = DATA["stack_names"]
-    top, gap, chip_h, line_h = 30, 8, 38, 48
-    x_start, x_end = 222, W - 34
-    layout = []  # per row: list of lines, each a list of (slug, name, w)
+    rows, names = DATA["stack"], DATA["stack_names"]
+    top, gap, chip_h, line_h = 34, 8, 38, 48
+    x_start, x_end = 226, W - 34
+    layout = []
     for cat, slugs in rows:
         lines, cur, x = [], [], x_start
         for slug in slugs:
             nm = names.get(slug, ICONS[slug]["title"])
-            w = 14 + 18 + 9 + tw(nm, "SG", 500, 15) + 14
+            w = 14 + 17 + 9 + tw(nm, "SG", 500, 15) + 15
             if cur and x + w > x_end:
                 lines.append(cur); cur, x = [], x_start
             cur.append((slug, nm, w)); x += w + gap
         lines.append(cur)
         layout.append(lines)
-    H = int(top + sum(len(l) * line_h + 16 for l in layout) + 10)
-    bgb, bgd = card_bg(W, H, c, glow_color=c["violet"], gx=W, gy=H, gid="sg")
-    defs = bgd + (f'<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-                  f'<stop offset=".5" stop-color="#fff" stop-opacity="{.06 if theme=="dark" else .5}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
-    b = [bgb]
-    cats = [c["cyan"], c["violet"], c["pink"], c["green"], c["gold"], c["cyan"], c["violet"]]
+    H = int(top + sum(len(l) * line_h + 16 for l in layout) + 8)
+    defs = (f'<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["ink"]}" stop-opacity="0"/>'
+            f'<stop offset=".5" stop-color="{c["ink"]}" stop-opacity="{.05 if theme=="dark" else .04}"/><stop offset="1" stop-color="{c["ink"]}" stop-opacity="0"/></linearGradient>'
+            f'<clipPath id="cl"><rect width="{W}" height="{H}" rx="18"/></clipPath>')
+    b = [frame(W, H, c)]
     n, y = 0, top
     for r, ((cat, _), lines) in enumerate(zip(rows, layout)):
-        b.append(f'<rect x="36" y="{y+12}" width="3" height="16" rx="1.5" fill="{cats[r]}"/>')
-        b.append(T(50, y + 25, cat, "f-jb700", 12, cats[r], ls=1.8))
+        b.append(T(40, y + 25, f"{r+1:02d}", "f-jb400", 11, c["ink3"], ls=1))
+        b.append(T(68, y + 25, cat, "f-jb700", 11, c["ink"], ls=2))
         for li, line in enumerate(lines):
             x = x_start
             yy = y + li * line_h
             for slug, nm, w in line:
-                col = brand(ICONS[slug]["hex"], c, theme)
-                b.append(f'<g class="up" style="animation-delay:{0.15 + n*0.035:.2f}s">'
-                         f'<rect x="{x:.1f}" y="{yy+1}" width="{w:.1f}" height="{chip_h}" rx="11" fill="{c["panel2"]}" stroke="{c["line"]}"/>'
-                         + icon(slug, x + 14, yy + 11, 18, col)
-                         + T(x + 41, yy + 25.5, nm, "f-sg500", 15, c["text"]) + '</g>')
+                b.append(f'<g class="up" style="animation-delay:{0.1 + n*0.03:.2f}s">'
+                         f'<rect x="{x:.1f}" y="{yy+1}" width="{w:.1f}" height="{chip_h}" rx="9" fill="{c["s2"]}" stroke="{c["line"]}"/>'
+                         + icon(slug, x + 14, yy + 11.5, 17, c["ink"])
+                         + T(x + 40, yy + 25.5, nm, "f-sg500", 15, c["ink"]) + '</g>')
                 x += w + gap
                 n += 1
         y += len(lines) * line_h + 16
         if r < len(rows) - 1:
-            b.append(f'<rect x="36" y="{y-13}" width="{W-72}" height="1" fill="{c["line"]}" opacity=".6"/>')
-    b.append(f'<rect class="shine" x="-300" y="0" width="300" height="{H}" fill="url(#sh)"/>')
-    css = FADEUP + (f"@keyframes sh{{0%{{transform:translateX(0)}}60%,100%{{transform:translateX({W+600}px)}}}}"
-                    ".shine{animation:sh 6s ease-in-out infinite}")
+            b.append(f'<rect x="40" y="{y-12}" width="{W-80}" height="1" fill="{c["line"]}"/>')
+    b.append(f'<g clip-path="url(#cl)"><rect class="shine" x="-320" y="0" width="320" height="{H}" fill="url(#sh)"/></g>')
+    css = FADEUP + (f"@keyframes sh{{0%{{transform:translateX(0)}}60%,100%{{transform:translateX({W+640}px)}}}}"
+                    f".shine{{animation:sh 6.5s {EASE} infinite}}")
     return finalize(W, H, "".join(b), css, "Tech stack", defs)
 
 
@@ -601,182 +648,167 @@ def load_stats(mode):
 
 
 def telemetry(c, theme, st):
-    W, H = 1200, 430
-    bgb, bgd = card_bg(W, H, c, glow_color=c["cyan"], gx=W, gy=0, gid="tm")
-    defs = bgd + (
-        f'<linearGradient id="kp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["cyan"]}"/><stop offset="1" stop-color="{c["violet"]}"/></linearGradient>'
-        f'<linearGradient id="sc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["cyan"]}" stop-opacity="0"/>'
-        f'<stop offset="1" stop-color="{c["cyan"]}" stop-opacity=".45"/></linearGradient>')
-    b = [bgb]
-    b.append(f'<circle class="blink" cx="44" cy="44" r="5" fill="{c["green"]}"/>')
-    b.append(T(58, 49, "LIVE TELEMETRY", "f-jb700", 13, c["text"], ls=2.5))
+    W, H = 1200, 440
+    defs = grad_defs(c, "kp", 1, 1) + (
+        f'<linearGradient id="sc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["acc"]}" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="{c["acc"]}" stop-opacity=".35"/></linearGradient>')
+    b = [frame(W, H, c)]
+    b.append(f'<circle class="ping" cx="40" cy="38" r="4" fill="{c["acc"]}"/><circle cx="40" cy="38" r="4" fill="{c["acc"]}"/>')
+    b.append(T(54, 42.5, "LIVE TELEMETRY", "f-jb700", 11.5, c["ink"], ls=2.4))
     upd = st.get("updated", "")
-    b.append(T(W - 36, 49, f"SYNCED {upd}  ·  GITHUB GRAPHQL  ·  AUTO-REFRESH DAILY", "f-jb400", 11, c["muted"], "end", 1.4))
+    b.append(T(W - 32, 42.5, f"SYNCED {upd}  ·  GRAPHQL  ·  CRON 03:17 UTC", "f-jb400", 10.5, c["ink3"], "end", 1.8))
+    b.append(f'<rect x="0" y="62" width="{W}" height="1" fill="{c["line"]}"/>')
     days = [d for w in (st.get("calendar") or []) for d in w]
     active = sum(1 for d in days if d[1] > 0) if days else None
     kept = [l for l in st["languages"] if l[0] not in DATA["exclude_langs"]]
     ktot = sum(l[1] for l in kept) or 1
     nlangs = len([l for l in kept if l[1] * 100 / ktot >= 0.5])
-    kpis = [(st["contributions"], "CONTRIBUTIONS · 1Y"), (active, "ACTIVE DAYS · 1Y"),
-            (st["repos"], "PUBLIC REPOS"), (nlangs, "LANGUAGES IN CODE")]
-    tw_ = (W - 72 - 3 * 16) / 4
-    for i, (v, lbl) in enumerate(kpis):
-        x = 36 + i * (tw_ + 16)
+    kpis = [(st["contributions"], "CONTRIBUTIONS", "LAST 12 MONTHS"), (active, "ACTIVE DAYS", "LAST 12 MONTHS"),
+            (st["repos"], "PUBLIC REPOS", "OWNED, NO FORKS"), (nlangs, "LANGUAGES", "IN SHIPPED CODE")]
+    kw = W / 4
+    for i, (v, lbl, sub) in enumerate(kpis):
+        x = i * kw
+        if i:
+            b.append(f'<rect x="{x:.1f}" y="62" width="1" height="122" fill="{c["line"]}"/>')
         b.append(f'<g class="up" style="animation-delay:{.1+i*.08:.2f}s">'
-                 f'<rect x="{x:.1f}" y="74" width="{tw_:.1f}" height="104" rx="16" fill="{c["panel2"]}" stroke="{c["line"]}"/>'
-                 + T(x + 22, 136, "—" if v is None else f"{v:,}", "f-sg700", 46, "url(#kp)", ls=-1)
-                 + T(x + 22, 160, lbl, "f-jb400", 10.5, c["muted"], ls=1.6) + '</g>')
-    # languages
-    langs = [l for l in st["languages"] if l[0] not in DATA["exclude_langs"]]
-    tot = sum(l[1] for l in langs) or 1
-    langs = [[l[0], l[1] * 100 / tot, l[2]] for l in langs]
-    top = langs[:5]
-    if len(langs) > 5:
-        top.append(["Other", sum(l[1] for l in langs[5:]), c["dim"]])
-    lx, ly, lw = 36, 204, 420
-    b.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{H-ly-36}" rx="16" fill="{c["panel2"]}" stroke="{c["line"]}"/>')
-    b.append(T(lx + 22, ly + 32, "LANGUAGES · BY CODE SIZE", "f-jb700", 11, c["muted"], ls=1.8))
-    for i, (nm, pct, col) in enumerate(top[:5]):
-        y = ly + 60 + i * 27
-        b.append(T(lx + 22, y + 5, nm, "f-sg500", 14, c["text"]))
-        b.append(T(lx + lw - 22, y + 5, f"{pct:.1f}%", "f-jb400", 12, c["muted"], "end"))
-        bx, bw = lx + 140, lw - 140 - 74
-        b.append(f'<rect x="{bx}" y="{y-3}" width="{bw}" height="7" rx="3.5" fill="{c["line"]}"/>')
-        b.append(f'<rect x="{bx}" y="{y-3}" width="0" height="7" rx="3.5" fill="{col or c["cyan"]}">'
-                 f'<animate attributeName="width" from="0" to="{max(bw*pct/100,4):.1f}" dur="1.2s" begin="{.3+i*.12:.2f}s" fill="freeze" calcMode="spline" keySplines=".2 .7 .2 1" keyTimes="0;1"/></rect>')
-    # heatmap
-    hx, hy = lx + lw + 20, ly
-    hw, hh = W - 36 - hx, H - ly - 36
-    b.append(f'<rect x="{hx}" y="{hy}" width="{hw}" height="{hh}" rx="16" fill="{c["panel2"]}" stroke="{c["line"]}"/>')
-    b.append(T(hx + 22, hy + 32, "CONTRIBUTION MATRIX · LAST 12 MONTHS", "f-jb700", 11, c["muted"], ls=1.8))
+                 + T(x + 32, 92, f"0{i+1}", "f-jb400", 10, c["ink3"], ls=1)
+                 + T(x + 32, 144, "—" if v is None else f"{v:,}", "f-sg700", 50, "url(#kp)", ls=-1.5)
+                 + T(x + 32, 168, f"{lbl}  ·  {sub}", "f-jb400", 9.5, c["ink2"], ls=1.6) + '</g>')
+    b.append(f'<rect x="0" y="184" width="{W}" height="1" fill="{c["line"]}"/>')
+    # languages ------------------------------------------------------------
+    langs = [[l[0], l[1] * 100 / ktot] for l in kept]
+    lx, ly, lw = 0, 184, 420
+    b.append(T(32, ly + 38, "LANGUAGES  ·  BY CODE SIZE", "f-jb700", 10.5, c["ink"], ls=2))
+    ops = [1, .72, .5, .34, .24]
+    for i, (nm, pct) in enumerate(langs[:5]):
+        y = ly + 72 + i * 31
+        b.append(T(32, y + 5, nm, "f-sg500", 14.5, c["ink"]))
+        b.append(T(lw - 30, y + 5, f"{pct:4.1f}%", "f-jb400", 11.5, c["ink2"], "end"))
+        bx, bwid = 148, lw - 148 - 92
+        for k in range(24):
+            seg = bwid / 24
+            b.append(f'<rect x="{bx + k*seg:.1f}" y="{y-3}" width="{seg-2:.1f}" height="8" rx="1" fill="{c["ink4"]}"/>')
+        on = max(1, round(24 * pct / 100))
+        for k in range(on):
+            seg = bwid / 24
+            b.append(f'<rect x="{bx + k*seg:.1f}" y="{y-3}" width="{seg-2:.1f}" height="8" rx="1" fill="{c["ink"]}" opacity="0">'
+                     f'<set attributeName="opacity" to="{ops[i]}" begin="{.3 + i*.12 + k*.035:.2f}s" fill="freeze"/></rect>')
+    b.append(f'<rect x="{lw}" y="{ly}" width="1" height="{H-ly}" fill="{c["line"]}"/>')
+    # heatmap -------------------------------------------------------------
+    hx = lw + 32
+    hw = W - 32 - hx
+    b.append(T(hx, ly + 38, "CONTRIBUTION MATRIX  ·  52 WEEKS", "f-jb700", 10.5, c["ink"], ls=2))
     cal = st.get("calendar") or []
     weeks = 53
-    gx0, gy0 = hx + 22, hy + 62
-    cell = (hw - 44) / weeks
-    sq = cell - 2.6
+    gx0, gy0 = hx, ly + 80
+    cell = hw / weeks
+    sq = cell - 2.4
     if not cal:
         cal = [[["", 0, 0]] * 7 for _ in range(weeks)]
     cal = cal[-weeks:]
-    months_done = set()
-    cells = []
+    seen = set()
     for wi, wk in enumerate(cal):
         for di, (date, cnt, lv) in enumerate(wk):
-            x = gx0 + wi * cell
-            y = gy0 + di * cell
-            cells.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{sq:.1f}" height="{sq:.1f}" rx="2.2" fill="{c["heat"][lv]}"/>')
+            b.append(f'<rect x="{gx0 + wi*cell:.1f}" y="{gy0 + di*cell:.1f}" width="{sq:.1f}" height="{sq:.1f}" rx="1.6" fill="{c["heat"][lv]}"/>')
         if wk and wk[0][0]:
             m = wk[0][0][:7]
-            dd = int(wk[0][0][8:10])
-            if m not in months_done and dd <= 7 and wi < weeks - 2:
-                months_done.add(m)
-                mn = dt.date.fromisoformat(wk[0][0]).strftime("%b").upper()
-                b.append(T(gx0 + wi * cell, gy0 - 10, mn, "f-jb400", 9.5, c["dim"], ls=1))
-    b += cells
+            if m not in seen and int(wk[0][0][8:10]) <= 7 and wi < weeks - 2:
+                seen.add(m)
+                b.append(T(gx0 + wi * cell, gy0 - 12, dt.date.fromisoformat(wk[0][0]).strftime("%b").upper(), "f-jb400", 9, c["ink3"], ls=1))
     gh = 7 * cell
-    b.append(f'<rect class="sweep" x="{gx0-60}" y="{gy0-4}" width="60" height="{gh+6:.1f}" fill="url(#sc)" rx="3"/>')
-    ly2 = gy0 + gh + 30
-    b.append(T(gx0, ly2, f"{st['contributions']:,} contributions in the last year", "f-sg500", 14, c["text"]))
-    lgx = hx + hw - 22
-    b.append(T(lgx, ly2, "MORE", "f-jb400", 10, c["dim"], "end", 1.2))
-    lgx -= tw("MORE", "JB", 400, 10, 1.2) + 8
+    b.append(f'<rect class="sweep" x="{gx0-50}" y="{gy0-3}" width="50" height="{gh+4:.1f}" fill="url(#sc)"/>')
+    ly2 = gy0 + gh + 34
+    b.append(T(gx0, ly2, f"{st['contributions']:,} contributions in the last year", "f-sg500", 14, c["ink"]))
+    lgx = hx + hw
+    b.append(T(lgx, ly2, "MORE", "f-jb400", 9.5, c["ink3"], "end", 1.4))
+    lgx -= tw("MORE", "JB", 400, 9.5, 1.4) + 8
     for lv in range(4, -1, -1):
-        lgx -= 12
-        b.append(f'<rect x="{lgx:.1f}" y="{ly2-10}" width="10" height="10" rx="2" fill="{c["heat"][lv]}"/>')
+        lgx -= 11
+        b.append(f'<rect x="{lgx:.1f}" y="{ly2-9.5}" width="9" height="9" rx="1.5" fill="{c["heat"][lv]}"/>')
         lgx -= 3
-    b.append(T(lgx - 6, ly2, "LESS", "f-jb400", 10, c["dim"], "end", 1.2))
-    css = FADEUP + (
-        "@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}.blink{animation:bl 1.6s ease-in-out infinite}"
-        f"@keyframes sw{{0%{{transform:translateX(0);opacity:0}}8%{{opacity:1}}92%{{opacity:1}}100%{{transform:translateX({hw-44+60:.0f}px);opacity:0}}}}"
-        ".sweep{animation:sw 5.5s cubic-bezier(.5,0,.5,1) infinite}")
+    b.append(T(lgx - 6, ly2, "LESS", "f-jb400", 9.5, c["ink3"], "end", 1.4))
+    css = FADEUP + PING + (
+        f"@keyframes sw{{0%{{transform:translateX(0);opacity:0}}8%{{opacity:1}}92%{{opacity:1}}100%{{transform:translateX({hw+50:.0f}px);opacity:0}}}}"
+        f".sweep{{animation:sw 6s {EASE} infinite}}")
     return finalize(W, H, "".join(b), css, f"Live GitHub telemetry: {st['contributions']} contributions in the last year", defs)
 
 
 # --------------------------------------------------------------------------- timeline
 def timeline(c, theme):
-    W, H = 1200, 340
+    W, H = 1200, 350
     ev = DATA["timeline"]
     n = len(ev)
-    x0, x1, ty = 90, W - 90, 170
-    bgb, bgd = card_bg(W, H, c, glow_color=c["violet"], gx=W / 2, gy=H, gid="tlg")
-    defs = bgd + (f'<linearGradient id="tr" x1="{x0}" y1="0" x2="{x1}" y2="0" gradientUnits="userSpaceOnUse">'
-                  f'<stop offset="0" stop-color="{c["cyan"]}"/><stop offset=".6" stop-color="{c["violet"]}"/><stop offset="1" stop-color="{c["pink"]}"/></linearGradient>')
+    x0, x1, ty = 92, W - 92, 176
     L = x1 - x0
-    b = [bgb, f'<rect x="{x0}" y="{ty-1}" width="{L}" height="2" fill="{c["line"]}"/>',
-         f'<path d="M{x0} {ty} H{x1}" stroke="url(#tr)" stroke-width="3" stroke-linecap="round" stroke-dasharray="{L}" stroke-dashoffset="{L}">'
-         f'<animate attributeName="stroke-dashoffset" from="{L}" to="0" dur="2.6s" begin=".2s" fill="freeze" calcMode="spline" keySplines=".3 0 .2 1" keyTimes="0;1"/></path>',
-         f'<path d="M{x1+6} {ty-6} L{x1+14} {ty} L{x1+6} {ty+6}" stroke="{c["pink"]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>']
-    cols = [c["cyan"], c["cyan"], c["gold"], c["violet"], c["green"], c["green"], c["pink"], c["violet"]]
+    defs = (f'<linearGradient id="tr" x1="{x0}" y1="0" x2="{x1}" y2="0" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="{c["ink3"]}"/><stop offset="1" stop-color="{c["ink"]}"/></linearGradient>')
+    b = [frame(W, H, c), f'<rect x="{x0}" y="{ty-.5}" width="{L}" height="1" fill="{c["line2"]}"/>']
+    for k in range(0, 41):
+        tx = x0 + L * k / 40
+        b.append(f'<rect x="{tx:.1f}" y="{ty+6}" width="1" height="{5 if k%5 else 9}" fill="{c["ink4"]}"/>')
+    b.append(f'<path d="M{x0} {ty} H{x1}" stroke="url(#tr)" stroke-width="2" stroke-dasharray="{L}" stroke-dashoffset="{L}">'
+             f'<animate attributeName="stroke-dashoffset" from="{L}" to="0" dur="2.6s" begin=".2s" fill="freeze" calcMode="spline" keySplines=".22 1 .36 1" keyTimes="0;1"/></path>')
     for i, (date, title, sub) in enumerate(ev):
         x = x0 + L * i / (n - 1)
-        col = cols[i % len(cols)]
+        last = i == n - 1
         dl = .2 + 2.6 * i / (n - 1)
         up = i % 2 == 0
         b.append(f'<g class="up" style="animation-delay:{dl:.2f}s">')
-        b.append(f'<line x1="{x}" y1="{ty}" x2="{x}" y2="{ty-34 if up else ty+34}" stroke="{col}" stroke-opacity=".5" stroke-dasharray="2 3"/>')
-        b.append(f'<circle cx="{x}" cy="{ty}" r="13" fill="{col}" opacity=".15"/>')
-        b.append(f'<circle cx="{x}" cy="{ty}" r="6.5" fill="{c["panel"]}" stroke="{col}" stroke-width="3"/>')
-        if up:
-            b.append(T(x, ty - 104, date, "f-jb700", 11.5, col, "middle", 1.6))
-            b.append(T(x, ty - 78, title, "f-sg700", 18, c["text"], "middle"))
-            b.append(T(x, ty - 55, sub, "f-sg500", 13, c["muted"], "middle"))
+        b.append(f'<line x1="{x}" y1="{ty}" x2="{x}" y2="{ty-30 if up else ty+30}" stroke="{c["ink3"]}" stroke-dasharray="2 3"/>')
+        if last:
+            b.append(f'<circle class="ping" cx="{x}" cy="{ty}" r="6" fill="{c["acc"]}"/><circle cx="{x}" cy="{ty}" r="6" fill="{c["acc"]}"/>')
         else:
-            b.append(T(x, ty + 64, date, "f-jb700", 11.5, col, "middle", 1.6))
-            b.append(T(x, ty + 90, title, "f-sg700", 18, c["text"], "middle"))
-            b.append(T(x, ty + 113, sub, "f-sg500", 13, c["muted"], "middle"))
+            b.append(f'<rect x="{x-5}" y="{ty-5}" width="10" height="10" fill="{c["bg"]}" stroke="{c["ink"]}" stroke-width="1.6" transform="rotate(45 {x} {ty})"/>')
+        yy = (ty - 100, ty - 74, ty - 52) if up else (ty + 62, ty + 88, ty + 110)
+        b.append(T(x, yy[0], date, "f-jb400", 10.5, c["acc"] if last else c["ink3"], "middle", 2))
+        b.append(T(x, yy[1], title, "f-sg700", 18, c["ink"], "middle"))
+        b.append(T(x, yy[2], sub, "f-sg500", 13, c["ink2"], "middle"))
         b.append('</g>')
-    b.append(T(W - 36, H - 22, "TO BE CONTINUED", "f-jb400", 10.5, c["dim"], "end", 2.2))
-    css = FADEUP
-    return finalize(W, H, "".join(b), css, "Milestones: " + "; ".join(f"{d} {t} {s}" for d, t, s in ev), defs)
+    b.append(T(32, 38, "T/LINE", "f-jb700", 10.5, c["ink"], ls=2))
+    b.append(T(W - 32, H - 26, "TO BE CONTINUED", "f-jb400", 10, c["ink3"], "end", 2.4))
+    return finalize(W, H, "".join(b), FADEUP + PING, "Milestones: " + "; ".join(f"{d} {t} {s}" for d, t, s in ev), defs)
 
 
-# --------------------------------------------------------------------------- pills (socials / support)
-def pill(c, theme, key, label, kind="social"):
+# --------------------------------------------------------------------------- pills
+def pill(c, theme, key, label):
     H = 46
-    tw_ = tw(label, "SG", 500, 15)
-    W = int(20 + 20 + 10 + tw_ + 22)
-    b = [f'<rect x=".75" y=".75" width="{W-1.5}" height="{H-1.5}" rx="{H/2-1}" fill="{c["panel"]}" stroke="{c["line"]}" stroke-width="1.5"/>']
-    ix, iy = 20, 13
+    W = int(20 + 19 + 11 + tw(label, "SG", 500, 15) + 22)
+    b = [f'<rect x=".75" y=".75" width="{W-1.5}" height="{H-1.5}" rx="{H/2-1}" fill="{c["s1"]}" stroke="{c["line2"]}" stroke-width="1.5"/>']
+    ix, iy = 20, 13.5
+    col = c["ink"]
     if key == "portfolio":
-        col = c["cyan"]
-        b.append(f'<g stroke="{col}" stroke-width="1.7" fill="none"><circle cx="{ix+10}" cy="{iy+10}" r="9"/>'
-                 f'<ellipse cx="{ix+10}" cy="{iy+10}" rx="4" ry="9"/><path d="M{ix+1} {iy+10} H{ix+19}"/></g>')
+        b.append(f'<g stroke="{col}" stroke-width="1.6" fill="none"><circle cx="{ix+9.5}" cy="{iy+9.5}" r="8.5"/>'
+                 f'<ellipse cx="{ix+9.5}" cy="{iy+9.5}" rx="3.8" ry="8.5"/><path d="M{ix+1} {iy+9.5} H{ix+18}"/></g>')
     elif key == "linkedin":
-        col = "#0A66C2" if theme == "light" else "#3B9AFF"
-        b.append(f'<rect x="{ix}" y="{iy}" width="20" height="20" rx="4.5" fill="{col}"/>')
-        b.append(f'<g fill="#fff"><rect x="{ix+4}" y="{iy+8}" width="3" height="8.5" rx=".6"/><circle cx="{ix+5.5}" cy="{iy+5}" r="1.8"/>'
-                 f'<path d="M{ix+9} {iy+8} h2.8 v1.3 c.6-1 1.6-1.5 2.9-1.5 2.1 0 3 1.3 3 3.6 v5.1 h-3 v-4.5 c0-1.1-.4-1.7-1.3-1.7 -1 0-1.5.7-1.5 1.8 v4.4 h-2.9z"/></g>')
+        b.append(f'<rect x="{ix}" y="{iy}" width="19" height="19" rx="4" fill="{col}"/>'
+                 f'<g fill="{c["inv"]}"><rect x="{ix+3.8}" y="{iy+7.6}" width="2.9" height="8" rx=".5"/><circle cx="{ix+5.25}" cy="{iy+4.8}" r="1.7"/>'
+                 f'<path d="M{ix+8.6} {iy+7.6} h2.7 v1.2 c.6-.9 1.5-1.4 2.8-1.4 2 0 2.9 1.2 2.9 3.4 v4.8 h-2.9 v-4.3 c0-1-.4-1.6-1.2-1.6 -1 0-1.4.7-1.4 1.7 v4.2 h-2.9z"/></g>')
     else:
-        col = brand(ICONS[key]["hex"], c, theme)
-        b.append(icon(key, ix, iy, 20, col))
-    b.append(T(ix + 30, 28.5, label, "f-sg500", 15, c["text"]))
+        b.append(icon(key, ix, iy, 19, col))
+    b.append(T(ix + 30, 28.5, label, "f-sg500", 15, c["ink"]))
     return finalize(W, H, "".join(b), "", label), W
 
 
 # --------------------------------------------------------------------------- footer
 def footer(c, theme):
-    W, H = 1200, 250
-    defs = (f'<linearGradient id="wv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["cyan"]}"/>'
-            f'<stop offset=".5" stop-color="{c["violet"]}"/><stop offset="1" stop-color="{c["pink"]}"/></linearGradient>'
-            f'<linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c["cyan"]}"/>'
-            f'<stop offset="1" stop-color="{c["violet"]}"/></linearGradient>'
-            f'<linearGradient id="fm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-            f'<stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-            f'<mask id="fmask"><rect width="{W}" height="{H}" fill="url(#fm)"/></mask>')
-
-    def wave(amp, y, ph):
-        pts = []
-        for i in range(0, 2 * W + 1, 20):
-            pts.append(f"{i} {y + amp*math.sin((i/W)*4*math.pi + ph):.1f}")
-        return "M" + " L".join(pts) + f" L{2*W} {H} L0 {H} Z"
-    b = ['<g mask="url(#fmask)">', f'<g class="w1" opacity=".18"><path d="{wave(14, 178, 0)}" fill="url(#wv)"/></g>',
-         f'<g class="w2" opacity=".28"><path d="{wave(10, 196, 1.7)}" fill="url(#wv)"/></g>',
-         f'<g class="w3" opacity=".9"><path d="{wave(7, 214, 3.1)}" fill="url(#wv)"/></g>', '</g>']
-    b.append(T(W / 2, 74, "Let's engineer something", "f-sg700", 40, c["text"], "middle", -0.5))
-    b.append(T(W / 2, 122, "elite.", "f-sg700", 40, "url(#hl)", "middle", -0.5))
-    b.append(T(W / 2, 156, "OPEN TO PARTNERSHIPS · PRODUCT BUILDS · AI AUTOMATION", "f-jb400", 12, c["muted"], "middle", 2))
-    css = ("@keyframes wx{from{transform:translateX(0)}to{transform:translateX(-600px)}}"
-           ".w1{animation:wx 14s linear infinite}.w2{animation:wx 10s linear infinite reverse}.w3{animation:wx 7s linear infinite}")
-    return finalize(W, H, "".join(b), css, "Let's engineer something elite.", defs)
+    W, H = 1200, 330
+    defs = grad_defs(c, "hl") + (
+        f'<clipPath id="fc"><rect width="{W}" height="{H}" rx="22"/></clipPath>'
+        f'<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["ink"]}" stop-opacity=".0"/>'
+        f'<stop offset="1" stop-color="{c["ink"]}" stop-opacity="{.10 if theme=="dark" else .08}"/></linearGradient>')
+    b = ['<g clip-path="url(#fc)">', f'<rect width="{W}" height="{H}" fill="{c["bg"]}"/>',
+         stars(c, 260, (0, 0, W, H), 31, r_max=1.1),
+         T(W / 2, H + 40, "ALSHERIEF", "f-sg700", 250, "url(#gf)", "middle", -6),
+         T(W / 2, H + 40, "ALSHERIEF", "f-sg700", 250, "none", "middle", -6, f'stroke="{c["ink"]}" stroke-opacity=".10" stroke-width="1"')]
+    b.append(T(W / 2, 62, "[ END OF FILE ]", "f-jb400", 11, c["ink3"], "middle", 2.4))
+    b.append(T(W / 2, 122, "Let's engineer something", "f-sg700", 44, c["ink"], "middle", -1))
+    b.append(T(W / 2, 172, "elite.", "f-sg700", 44, "url(#hl)", "middle", -1))
+    bw = tw("Let's talk", "SG", 500, 16) + 46
+    b.append(f'<rect x="{W/2-bw/2:.1f}" y="200" width="{bw:.1f}" height="40" rx="20" fill="{c["ink"]}"/>')
+    b.append(T(W / 2, 225.5, "Let's talk", "f-sg500", 16, c["inv"], "middle"))
+    b.append('</g>')
+    b.append(f'<rect x=".75" y=".75" width="{W-1.5}" height="{H-1.5}" rx="22" stroke="{c["line"]}" stroke-width="1.5"/>')
+    return finalize(W, H, "".join(b), TWINKLE, "Let's engineer something elite.", defs)
 
 
 # --------------------------------------------------------------------------- README
@@ -844,8 +876,8 @@ def main():
             "sec-telemetry": section(c, theme, "04", "TELEMETRY", "LIVE FROM GITHUB"),
             "sec-trajectory": section(c, theme, "05", "TRAJECTORY", "MILESTONES SO FAR"),
         }
-        for v in DATA["ventures"]:
-            files[f"v-{v['key']}"] = venture(c, theme, v)
+        for i, v in enumerate(DATA["ventures"]):
+            files[f"v-{v['key']}"] = venture(c, theme, v, i)
         for i, p in enumerate(DATA["projects"]):
             files[f"p-{p['repo'].lower()}"] = project(c, theme, p, i)
         for key, label, _ in DATA["socials"] + [["buymeacoffee", "Buy me a coffee", ""], ["paypal", "PayPal", ""]]:

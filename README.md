@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://youssefalsherief.tech/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-pcelites.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-pcelites.svg"><img alt="PC ELITES, Founder &amp; Ceo" src="assets/dark/v-pcelites.svg" width="49%"></picture></a>
+  <a href="https://pcelites.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-pcelites.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-pcelites.svg"><img alt="PC ELITES, Founder &amp; Ceo" src="assets/dark/v-pcelites.svg" width="49%"></picture></a>
   <a href="https://reca-tech.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-recatech.svg"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-recatech.svg"><img alt="RECA TECH, Co-Founder &amp; Vp" src="assets/dark/v-recatech.svg" width="49%"></picture></a>
 </p>
 
