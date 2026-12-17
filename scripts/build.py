@@ -614,7 +614,9 @@ def telemetry(c, theme, st):
     b.append(T(W - 36, 49, f"SYNCED {upd}  ·  GITHUB GRAPHQL  ·  AUTO-REFRESH DAILY", "f-jb400", 11, c["muted"], "end", 1.4))
     days = [d for w in (st.get("calendar") or []) for d in w]
     active = sum(1 for d in days if d[1] > 0) if days else None
-    nlangs = len([l for l in st["languages"] if l[0] not in DATA["exclude_langs"]])
+    kept = [l for l in st["languages"] if l[0] not in DATA["exclude_langs"]]
+    ktot = sum(l[1] for l in kept) or 1
+    nlangs = len([l for l in kept if l[1] * 100 / ktot >= 0.5])
     kpis = [(st["contributions"], "CONTRIBUTIONS · 1Y"), (active, "ACTIVE DAYS · 1Y"),
             (st["repos"], "PUBLIC REPOS"), (nlangs, "LANGUAGES IN CODE")]
     tw_ = (W - 72 - 3 * 16) / 4
@@ -635,7 +637,7 @@ def telemetry(c, theme, st):
     b.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{H-ly-36}" rx="16" fill="{c["panel2"]}" stroke="{c["line"]}"/>')
     b.append(T(lx + 22, ly + 32, "LANGUAGES · BY CODE SIZE", "f-jb700", 11, c["muted"], ls=1.8))
     for i, (nm, pct, col) in enumerate(top[:5]):
-        y = ly + 62 + i * 30
+        y = ly + 60 + i * 27
         b.append(T(lx + 22, y + 5, nm, "f-sg500", 14, c["text"]))
         b.append(T(lx + lw - 22, y + 5, f"{pct:.1f}%", "f-jb400", 12, c["muted"], "end"))
         bx, bw = lx + 140, lw - 140 - 74
