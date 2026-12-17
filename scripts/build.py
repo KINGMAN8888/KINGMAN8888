@@ -812,11 +812,19 @@ def footer(c, theme):
 
 
 # --------------------------------------------------------------------------- README
+def _v(theme, name):
+    """Content hash appended to every image URL so browsers and GitHub's image
+    proxy never serve a stale copy after a redesign or a telemetry refresh."""
+    import hashlib
+    h = hashlib.sha1((OUT / theme / f"{name}.svg").read_bytes()).hexdigest()[:10]
+    return f"assets/{theme}/{name}.svg?v={h}"
+
+
 def pic(name, alt, width=None, height=None, href=None):
     wh = (f' width="{width}"' if width else "") + (f' height="{height}"' if height else "")
-    p = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/{name}.svg">'
-         f'<source media="(prefers-color-scheme: light)" srcset="assets/light/{name}.svg">'
-         f'<img alt="{esc(alt)}" src="assets/dark/{name}.svg"{wh}></picture>')
+    p = (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{_v("dark", name)}">'
+         f'<source media="(prefers-color-scheme: light)" srcset="{_v("light", name)}">'
+         f'<img alt="{esc(alt)}" src="{_v("dark", name)}"{wh}></picture>')
     return f'<a href="{href}">{p}</a>' if href else p
 
 
