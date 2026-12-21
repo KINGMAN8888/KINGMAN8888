@@ -4,85 +4,85 @@
 -->
 
 <p align="center">
-  <a href="https://youssefalsherief.tech/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg?v=88cc10a6c4"><source media="(prefers-color-scheme: light)" srcset="assets/light/hero.svg?v=d52a875bc0"><img alt="Youssef AlSherief: Founder &amp; CEO of PC ELITES, Co-Founder &amp; VP of RECA TECH" src="assets/dark/hero.svg?v=88cc10a6c4" width="100%"></picture></a>
+  <a href="https://youssefalsherief.tech/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg?v=f9272fab88"><source media="(prefers-color-scheme: light)" srcset="assets/light/hero.svg?v=b6a7d28d81"><img alt="Youssef AlSherief: Founder &amp; CEO of PC ELITES, Co-Founder &amp; VP of RECA TECH" src="assets/dark/hero.svg?v=f9272fab88" width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <a href="https://youssefalsherief.tech/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-portfolio.svg?v=4569a78ab5"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-portfolio.svg?v=aa5ed69635"><img alt="Portfolio" src="assets/dark/s-portfolio.svg?v=4569a78ab5" height="38"></picture></a>
-  <a href="https://www.linkedin.com/in/youssefalsherief"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-linkedin.svg?v=7b699a7b02"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-linkedin.svg?v=39a1364c10"><img alt="LinkedIn" src="assets/dark/s-linkedin.svg?v=7b699a7b02" height="38"></picture></a>
-  <a href="https://x.com/YousefSaberjou"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-x.svg?v=83b4a5ce51"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-x.svg?v=5abd583c5d"><img alt="X" src="assets/dark/s-x.svg?v=83b4a5ce51" height="38"></picture></a>
-  <a href="https://www.instagram.com/kingman_jou"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-instagram.svg?v=67ef016c8c"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-instagram.svg?v=488996a906"><img alt="Instagram" src="assets/dark/s-instagram.svg?v=67ef016c8c" height="38"></picture></a>
-  <a href="https://stackoverflow.com/users/31979277"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-stackoverflow.svg?v=1afcc53672"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-stackoverflow.svg?v=789cad265a"><img alt="Stack Overflow" src="assets/dark/s-stackoverflow.svg?v=1afcc53672" height="38"></picture></a>
-  <a href="mailto:yousefmahmoudsaber@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-gmail.svg?v=5f03d1d125"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-gmail.svg?v=c36f9ae256"><img alt="Email" src="assets/dark/s-gmail.svg?v=5f03d1d125" height="38"></picture></a>
-</p>
-
-<br/>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/whoami.svg?v=551fe69c1f"><source media="(prefers-color-scheme: light)" srcset="assets/light/whoami.svg?v=4ff4d2c8a0"><img alt="whoami: computer engineer, founder and full-stack builder" src="assets/dark/whoami.svg?v=551fe69c1f" width="100%"></picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-ventures.svg?v=4c29dfb632"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-ventures.svg?v=a5b0f68d3b"><img alt="01 Ventures" src="assets/dark/sec-ventures.svg?v=4c29dfb632" width="100%"></picture>
-</p>
-
-<p align="center">
-  <a href="https://pcelites.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-pcelites.svg?v=45c50b24eb"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-pcelites.svg?v=b3fb9e218f"><img alt="PC ELITES, Founder &amp; Ceo" src="assets/dark/v-pcelites.svg?v=45c50b24eb" width="49%"></picture></a>
-  <a href="https://reca-tech.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-recatech.svg?v=867de5c3b0"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-recatech.svg?v=7ea865df50"><img alt="RECA TECH, Co-Founder &amp; Vp" src="assets/dark/v-recatech.svg?v=867de5c3b0" width="49%"></picture></a>
-</p>
-
-<p align="center">
-  <a href="https://botyalla.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-botyalla.svg?v=d78156732c"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-botyalla.svg?v=eec242a9fb"><img alt="BotYalla, Founder" src="assets/dark/v-botyalla.svg?v=d78156732c" width="49%"></picture></a>
-  <a href="https://hettah.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-hettah.svg?v=b8eecbe4eb"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-hettah.svg?v=532a969c0e"><img alt="Hetta, Co-Founder" src="assets/dark/v-hettah.svg?v=b8eecbe4eb" width="49%"></picture></a>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-builds.svg?v=86b07569af"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-builds.svg?v=d95bd94c91"><img alt="02 Selected builds" src="assets/dark/sec-builds.svg?v=86b07569af" width="100%"></picture>
-</p>
-
-<p align="center">
-  <a href="https://eyecontrol.youssefalsherief.tech"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-eye-control-v2.0.svg?v=442402c347"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-eye-control-v2.0.svg?v=dc36caf9ba"><img alt="EYE CONTROL V2" src="assets/dark/p-eye-control-v2.0.svg?v=442402c347" width="49%"></picture></a>
-  <a href="https://pc-master-files.onrender.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-pc-master.svg?v=fc2cc2b80c"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-pc-master.svg?v=5eee2c92ee"><img alt="PC MASTER" src="assets/dark/p-pc-master.svg?v=fc2cc2b80c" width="49%"></picture></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/KINGMAN8888/DDP-Automation-App"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-ddp-automation-app.svg?v=213924cc6d"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-ddp-automation-app.svg?v=ab3aa047ff"><img alt="DDP AUTOMATION" src="assets/dark/p-ddp-automation-app.svg?v=213924cc6d" width="49%"></picture></a>
-  <a href="https://ceo.altawasul-alalami.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-mahmoud_alsherief_info.svg?v=235ffb7512"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-mahmoud_alsherief_info.svg?v=d2f62d0b27"><img alt="SMART vCARD" src="assets/dark/p-mahmoud_alsherief_info.svg?v=235ffb7512" width="49%"></picture></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/KINGMAN8888/HotelRoyalBookingSystem"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-hotelroyalbookingsystem.svg?v=df90b5a332"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-hotelroyalbookingsystem.svg?v=e5f61246d5"><img alt="HOTEL ROYAL" src="assets/dark/p-hotelroyalbookingsystem.svg?v=df90b5a332" width="49%"></picture></a>
-  <a href="https://hydroaware.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-ecohack2025.svg?v=ba777ddf8d"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-ecohack2025.svg?v=67ca8ed19d"><img alt="HYDROAWARE" src="assets/dark/p-ecohack2025.svg?v=ba777ddf8d" width="49%"></picture></a>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-arsenal.svg?v=be1edd9b39"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-arsenal.svg?v=9eef13628e"><img alt="03 Arsenal" src="assets/dark/sec-arsenal.svg?v=be1edd9b39" width="100%"></picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/stack.svg?v=f7daf54acd"><source media="(prefers-color-scheme: light)" srcset="assets/light/stack.svg?v=2dce623500"><img alt="Tech stack: React, Next.js, TypeScript, Node.js, Flutter, Python, MongoDB, Claude, Docker, Arduino and more" src="assets/dark/stack.svg?v=f7daf54acd" width="100%"></picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-telemetry.svg?v=4ae9757561"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-telemetry.svg?v=d693467195"><img alt="04 Telemetry" src="assets/dark/sec-telemetry.svg?v=4ae9757561" width="100%"></picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/telemetry.svg?v=8dc23d9da0"><source media="(prefers-color-scheme: light)" srcset="assets/light/telemetry.svg?v=eaf37018d0"><img alt="Live GitHub telemetry, refreshed daily" src="assets/dark/telemetry.svg?v=8dc23d9da0" width="100%"></picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-trajectory.svg?v=3cef42e94e"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-trajectory.svg?v=550baef0a3"><img alt="05 Trajectory" src="assets/dark/sec-trajectory.svg?v=3cef42e94e" width="100%"></picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/timeline.svg?v=98042a6f9d"><source media="(prefers-color-scheme: light)" srcset="assets/light/timeline.svg?v=5c2d430dd6"><img alt="Milestones timeline" src="assets/dark/timeline.svg?v=98042a6f9d" width="100%"></picture>
+  <a href="https://youssefalsherief.tech/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-portfolio.svg?v=ceb9eaefce"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-portfolio.svg?v=308369d892"><img alt="Portfolio" src="assets/dark/s-portfolio.svg?v=ceb9eaefce" height="38"></picture></a>
+  <a href="https://www.linkedin.com/in/youssefalsherief"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-linkedin.svg?v=64fc4743f2"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-linkedin.svg?v=47ee9e3607"><img alt="LinkedIn" src="assets/dark/s-linkedin.svg?v=64fc4743f2" height="38"></picture></a>
+  <a href="https://x.com/YousefSaberjou"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-x.svg?v=63fcbae807"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-x.svg?v=c4833ad8ff"><img alt="X" src="assets/dark/s-x.svg?v=63fcbae807" height="38"></picture></a>
+  <a href="https://www.instagram.com/kingman_jou"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-instagram.svg?v=79e27ece58"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-instagram.svg?v=77c20766f6"><img alt="Instagram" src="assets/dark/s-instagram.svg?v=79e27ece58" height="38"></picture></a>
+  <a href="https://stackoverflow.com/users/31979277"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-stackoverflow.svg?v=85b3456a36"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-stackoverflow.svg?v=7b48a7ca34"><img alt="Stack Overflow" src="assets/dark/s-stackoverflow.svg?v=85b3456a36" height="38"></picture></a>
+  <a href="mailto:yousefmahmoudsaber@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-gmail.svg?v=a824170f27"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-gmail.svg?v=eb2ce87534"><img alt="Email" src="assets/dark/s-gmail.svg?v=a824170f27" height="38"></picture></a>
 </p>
 
 <br/>
 
 <p align="center">
-  <a href="mailto:yousefmahmoudsaber@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/footer.svg?v=31a0ef0412"><source media="(prefers-color-scheme: light)" srcset="assets/light/footer.svg?v=c1169031f1"><img alt="Let&#x27;s engineer something elite." src="assets/dark/footer.svg?v=31a0ef0412" width="100%"></picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/whoami.svg?v=9f074c8d07"><source media="(prefers-color-scheme: light)" srcset="assets/light/whoami.svg?v=cf5a648385"><img alt="whoami: computer engineer, founder and full-stack builder" src="assets/dark/whoami.svg?v=9f074c8d07" width="100%"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-ventures.svg?v=27f8620b8b"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-ventures.svg?v=a23651122f"><img alt="01 Ventures" src="assets/dark/sec-ventures.svg?v=27f8620b8b" width="100%"></picture>
+</p>
+
+<p align="center">
+  <a href="https://pcelites.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-pcelites.svg?v=f679358452"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-pcelites.svg?v=675167faaa"><img alt="PC ELITES, Founder &amp; Ceo" src="assets/dark/v-pcelites.svg?v=f679358452" width="49%"></picture></a>
+  <a href="https://reca-tech.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-recatech.svg?v=36f2c3fc6e"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-recatech.svg?v=4db78cf169"><img alt="RECA TECH, Co-Founder &amp; Vp" src="assets/dark/v-recatech.svg?v=36f2c3fc6e" width="49%"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://botyalla.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-botyalla.svg?v=66b358b940"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-botyalla.svg?v=8393248539"><img alt="BotYalla, Founder" src="assets/dark/v-botyalla.svg?v=66b358b940" width="49%"></picture></a>
+  <a href="https://hettah.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/v-hettah.svg?v=c6de057c5b"><source media="(prefers-color-scheme: light)" srcset="assets/light/v-hettah.svg?v=6dc19abb9d"><img alt="Hetta, Co-Founder" src="assets/dark/v-hettah.svg?v=c6de057c5b" width="49%"></picture></a>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-builds.svg?v=dcfe6c8cd7"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-builds.svg?v=81ae0f2017"><img alt="02 Selected builds" src="assets/dark/sec-builds.svg?v=dcfe6c8cd7" width="100%"></picture>
+</p>
+
+<p align="center">
+  <a href="https://eyecontrol.youssefalsherief.tech"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-eye-control-v2.0.svg?v=d68fc898dd"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-eye-control-v2.0.svg?v=cb40c0ee1e"><img alt="EYE CONTROL V2" src="assets/dark/p-eye-control-v2.0.svg?v=d68fc898dd" width="49%"></picture></a>
+  <a href="https://pc-master-files.onrender.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-pc-master.svg?v=4578f97955"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-pc-master.svg?v=43d4c3e9fa"><img alt="PC MASTER" src="assets/dark/p-pc-master.svg?v=4578f97955" width="49%"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/KINGMAN8888/DDP-Automation-App"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-ddp-automation-app.svg?v=73b4825085"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-ddp-automation-app.svg?v=6a733a0407"><img alt="DDP AUTOMATION" src="assets/dark/p-ddp-automation-app.svg?v=73b4825085" width="49%"></picture></a>
+  <a href="https://ceo.altawasul-alalami.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-mahmoud_alsherief_info.svg?v=1486d97c1e"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-mahmoud_alsherief_info.svg?v=fbe0173c5f"><img alt="SMART vCARD" src="assets/dark/p-mahmoud_alsherief_info.svg?v=1486d97c1e" width="49%"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/KINGMAN8888/HotelRoyalBookingSystem"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-hotelroyalbookingsystem.svg?v=1671f6d54e"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-hotelroyalbookingsystem.svg?v=6c55c875dc"><img alt="HOTEL ROYAL" src="assets/dark/p-hotelroyalbookingsystem.svg?v=1671f6d54e" width="49%"></picture></a>
+  <a href="https://hydroaware.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/p-ecohack2025.svg?v=0c64326e42"><source media="(prefers-color-scheme: light)" srcset="assets/light/p-ecohack2025.svg?v=29f6ae300e"><img alt="HYDROAWARE" src="assets/dark/p-ecohack2025.svg?v=0c64326e42" width="49%"></picture></a>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-arsenal.svg?v=21da856454"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-arsenal.svg?v=a4cdd6d56d"><img alt="03 Arsenal" src="assets/dark/sec-arsenal.svg?v=21da856454" width="100%"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/stack.svg?v=59286d379e"><source media="(prefers-color-scheme: light)" srcset="assets/light/stack.svg?v=b41172a717"><img alt="Tech stack: React, Next.js, TypeScript, Node.js, Flutter, Python, MongoDB, Claude, Docker, Arduino and more" src="assets/dark/stack.svg?v=59286d379e" width="100%"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-telemetry.svg?v=5768c0a036"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-telemetry.svg?v=235ad9e62e"><img alt="04 Telemetry" src="assets/dark/sec-telemetry.svg?v=5768c0a036" width="100%"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/telemetry.svg?v=9178942ba6"><source media="(prefers-color-scheme: light)" srcset="assets/light/telemetry.svg?v=8e91335139"><img alt="Live GitHub telemetry, refreshed daily" src="assets/dark/telemetry.svg?v=9178942ba6" width="100%"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/sec-trajectory.svg?v=f813a0a3d4"><source media="(prefers-color-scheme: light)" srcset="assets/light/sec-trajectory.svg?v=0c61dee7f2"><img alt="05 Trajectory" src="assets/dark/sec-trajectory.svg?v=f813a0a3d4" width="100%"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/timeline.svg?v=58f3421210"><source media="(prefers-color-scheme: light)" srcset="assets/light/timeline.svg?v=910f255a68"><img alt="Milestones timeline" src="assets/dark/timeline.svg?v=58f3421210" width="100%"></picture>
+</p>
+
+<br/>
+
+<p align="center">
+  <a href="mailto:yousefmahmoudsaber@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/footer.svg?v=938d87af4c"><source media="(prefers-color-scheme: light)" srcset="assets/light/footer.svg?v=22120ebd59"><img alt="Let&#x27;s engineer something elite." src="assets/dark/footer.svg?v=938d87af4c" width="100%"></picture></a>
 </p>
 
 <p align="center">
@@ -90,8 +90,8 @@
 </p>
 
 <p align="center">
-  <a href="https://buymeacoffee.com/yousefsabeb"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-buymeacoffee.svg?v=5a8b3cc5f5"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-buymeacoffee.svg?v=85ec2f415e"><img alt="Buy me a coffee" src="assets/dark/s-buymeacoffee.svg?v=5a8b3cc5f5" height="34"></picture></a>
-  <a href="https://paypal.me/yousefMahmoud19"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-paypal.svg?v=87acc7f208"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-paypal.svg?v=f50b40e3aa"><img alt="PayPal" src="assets/dark/s-paypal.svg?v=87acc7f208" height="34"></picture></a>
+  <a href="https://buymeacoffee.com/yousefsabeb"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-buymeacoffee.svg?v=7bbe4ea6d1"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-buymeacoffee.svg?v=1720b7a398"><img alt="Buy me a coffee" src="assets/dark/s-buymeacoffee.svg?v=7bbe4ea6d1" height="34"></picture></a>
+  <a href="https://paypal.me/yousefMahmoud19"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s-paypal.svg?v=b22d0debeb"><source media="(prefers-color-scheme: light)" srcset="assets/light/s-paypal.svg?v=9ee1f5e524"><img alt="PayPal" src="assets/dark/s-paypal.svg?v=b22d0debeb" height="34"></picture></a>
 </p>
 
 <br/>
